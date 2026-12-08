@@ -737,7 +737,7 @@ html.liberado .trava{display:none}
           <div class="base-f"><div><label class="lgpd" for="f-t-lgpd"><input id="f-t-lgpd" type="checkbox" name="consentimento" value="sim" required><span>Autorizo a Vignatax a usar estes dados para enviar este material e entrar em contato sobre a reforma tributária, conforme a política de privacidade.</span></label><span class="erro" id="e-t-consentimento" data-erro="consentimento"></span></div><button class="btn" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Baixar o PDF</button></div>
           <div class="aviso err" role="alert"></div>
         </form>
-        <div class="ok" tabindex="-1"><h3 class="ok-t">Seu material está liberado</h3><p class="ok-p">Clique para baixar o PDF. Ele também abre as análises completas nesta página.</p><div class="ok-acoes"><a class="btn ok-pdf" href="#" download data-pdf><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Baixar o material (PDF)</a><a class="ok-link" href="#contato" data-cta="pos-download">Falar com um especialista</a></div><p class="ok-teste" hidden>Modo de teste: o formulário ainda não está ligado à planilha. Configure o webhook do Make antes de publicar.</p></div>
+        <div class="ok" tabindex="-1"><h3 class="ok-t">Seu material está liberado</h3><p class="ok-p">Clique para baixar o PDF. Ele também abre as análises completas nesta página.</p><div class="ok-acoes"><a class="btn ok-pdf" href="#" download data-pdf><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Baixar o material (PDF)</a><a class="ok-link" href="#contato" data-cta="pos-download">Falar com um especialista</a></div><p class="ok-teste" hidden>Modo de teste: a chave do RD Station ainda não foi configurada.</p></div>
       </div>
     </div>
   </div>
@@ -837,7 +837,7 @@ html.liberado .trava{display:none}
             <div class="campo"><label for="f-c-email">E-mail corporativo</label><input id="f-c-email" name="email" type="email" required autocomplete="email" placeholder="nome@empresa.com.br"><span class="erro" id="e-c-email" data-erro="email"></span></div>
             <div class="campo"><label for="f-c-whatsapp">WhatsApp</label><input id="f-c-whatsapp" name="whatsapp" type="tel" required autocomplete="tel" placeholder="(11) 99999-9999" inputmode="tel"><span class="erro" id="e-c-whatsapp" data-erro="whatsapp"></span></div>
             <div class="campo"><label for="f-c-cargo">Sua área</label><select id="f-c-cargo" name="cargo" required><option value="">Selecione</option><option>Diretoria ou sócio</option><option>Financeiro ou controladoria</option><option>Fiscal ou tributário</option><option>Jurídico</option><option>TI ou sistemas</option><option>Outra área</option></select><span class="erro" id="e-c-cargo" data-erro="cargo"></span></div>
-            <div class="campo"><label for="f-c-regime">Regime de tributação</label><select id="f-c-regime" name="regime" required><option value="">Selecione</option><option>Lucro Real</option><option>Lucro Presumido</option><option>Simples Nacional</option><option>Não sei informar</option></select><span class="erro" id="e-c-regime" data-erro="regime"></span></div>
+            <div class="campo"><label for="f-c-regime">Regime de tributação</label><select id="f-c-regime" name="regime" required><option value="">Selecione</option><option>Lucro Real</option><option>Lucro Presumido</option><option>Simples Nacional</option><option>Outro / não sei</option></select><span class="erro" id="e-c-regime" data-erro="regime"></span></div>
             <div class="campo largo"><label for="f-c-tema">Tema que mais preocupa</label><select id="f-c-tema" name="tema" required><option value="">Selecione</option><option>Regulamentos da CBS e do IBS e documentos fiscais</option><option>PNCT e conformidade em 2027</option><option>Cooperativas</option><option>Imobiliário ou estoque de abertura</option><option>Alíquota da CBS ou Imposto Seletivo</option><option>Outro tema da reforma</option></select><span class="erro" id="e-c-tema" data-erro="tema"></span></div>
           </div>
           <input type="hidden" name="material" value="Material reforma tributária 07/12/2026"><input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_content"><input type="hidden" name="utm_term"><input type="hidden" name="gclid"><input type="hidden" name="referrer">
@@ -985,17 +985,21 @@ html.liberado .trava{display:none}
   /* ---------- Configuração ---------- */
   /* =====================================================================
      CONFIGURAÇÃO PARA PUBLICAR
-     1. endpoint: cole entre as aspas a URL do webhook do Make
-        (cenário "Webhooks > Custom webhook"), ex. 'https://hook.us2.make.com/xxxx'.
-     2. pdf: caminho ou URL do PDF do material no servidor do site.
-     Sem endpoint, a página entra em modo de teste: libera o PDF e avisa que
-     nada foi gravado. O formulário de contato cai no WhatsApp.
+     1. rdApiKey: cole entre as aspas a chave de API do RD Station Marketing
+        (no lugar de COLE_A_CHAVE_AQUI). Os leads vão direto para o RD como
+        conversões, pela API de conversões com chave de API.
+     2. conversoes: identificadores das conversões no RD, por formulário.
+     3. pdf: caminho ou URL do PDF do material.
+     Sem chave, a página entra em modo de teste: libera o PDF e avisa que
+     nada foi enviado. O formulário de contato cai no WhatsApp.
      ===================================================================== */
   const CONFIG = {
-    endpoint: window.VT_FORM_ENDPOINT || 'https://hook.us1.make.com/qem2aa8auyce4ueq45mv3itjnxdxzf84',
+    rdApiKey: 'tvkBWFGQXRCrFDxjzLGcJZUSMznysUPRReLs',
+    conversoes: { download_pdf: 'VT - LP Reforma tributária 2027 - PDF', contato: 'VT - LP Reforma tributária 2027 - Contato' },
     pdf: window.VT_PDF_URL || 'material-reforma-tributaria-07-12-2026.pdf',
     whatsapp: '551138848000'
   };
+  const RD_ATIVO = !!CONFIG.rdApiKey && CONFIG.rdApiKey !== 'COLE_A_CHAVE_AQUI';
   window.dataLayer = window.dataLayer || [];
   const track = (event, data) => window.dataLayer.push(Object.assign({ event }, data || {}));
   const reduz = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1163,7 +1167,7 @@ html.liberado .trava{display:none}
     track('cta_click', { cta: a.dataset.cta || (d ? 'janela-' + d.id : 'baixar-pdf') });
   });
 
-  /* Dados enviados ao Make, na ordem das colunas da planilha */
+  /* Campos coletados pelo formulário (só os preenchidos vão para o RD) */
   const COLUNAS = ['data_hora', 'tipo', 'nome', 'empresa', 'email', 'whatsapp', 'cargo', 'segmento', 'regime', 'tema', 'material', 'consentimento',
     'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'referrer', 'pagina', 'formulario', 'enviado_em'];
 
@@ -1240,7 +1244,7 @@ html.liberado .trava{display:none}
         track('form_duplicate_blocked', { form: origem }); return;
       }
 
-      if (!CONFIG.endpoint) {
+      if (!RD_ATIVO) {
         if (pdf) { sucessoPdf(true); track('pdf_unlock_test_mode', { form: origem }); return; }
         const linhas = ['Olá, li o material "' + (o.material || 'da Vignatax') + '" e gostaria de falar com um especialista.',
           'Nome: ' + o.nome, 'Empresa: ' + o.empresa, 'E-mail: ' + o.email, 'WhatsApp: ' + o.whatsapp, 'Área: ' + o.cargo];
@@ -1258,8 +1262,19 @@ html.liberado .trava{display:none}
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 15000);
       try {
-        // Formulário codificado (sem preflight CORS); o Make lê cada campo como uma variável.
-        const r = await fetch(CONFIG.endpoint, { method: 'POST', body: new URLSearchParams(o), signal: ctrl.signal });
+        // Conversão via API Key do RD Station Marketing; só campos preenchidos.
+        const payload = { conversion_identifier: CONFIG.conversoes[tipo] };
+        const MAPA = { email: 'email', nome: 'name', empresa: 'company_name', whatsapp: 'mobile_phone', cargo: 'job_title',
+          segmento: 'cf_segmento', regime: 'cf_regime_de_tributacao', tema: 'cf_tema_que_mais_preocupa',
+          utm_source: 'traffic_source', utm_medium: 'traffic_medium', utm_campaign: 'traffic_campaign' };
+        Object.keys(MAPA).forEach((k) => { if (o[k]) payload[MAPA[k]] = o[k]; });
+        if (o.consentimento === 'sim') payload.legal_bases = [{ category: 'communications', type: 'consent', status: 'granted' }];
+        const r = await fetch('https://api.rd.services/platform/conversions?api_key=' + encodeURIComponent(CONFIG.rdApiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ event_type: 'CONVERSION', event_family: 'CDP', payload }),
+          signal: ctrl.signal
+        });
         if (!r.ok) throw new Error('status ' + r.status);
         marcar(o);
         track('generate_lead', { form: origem, tipo, cargo: o.cargo, regime: o.regime, tema: o.tema });
