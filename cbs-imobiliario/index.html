@@ -551,6 +551,10 @@ body{background:var(--fundo)}
 .nomes li span{font-size:14px;font-weight:500;color:var(--texto-2)}
 .equipe .numeros b{color:var(--laranja)}
 
+/* v8: cargo abaixo do nome */
+.nomes li{flex-direction:column;align-items:flex-start;gap:4px}
+.nomes li span{font-size:15px;color:var(--texto-2);font-weight:500}
+
 </style>
 </head>
 <body>
@@ -652,7 +656,7 @@ body{background:var(--fundo)}
     <h2 class="h2" id="eq-t">Conheça os 3 especialistas da Vignatax.</h2>
     <p class="sub">Responsáveis técnicos pela análise do Regulamento da CBS e das alterações de 2 de dezembro de 2026 para o setor imobiliário.</p>
     <ul class="nomes" aria-label="Equipe do informativo">
-      <li><b>Edilaine Cristina Munhoz</b></li><li><b>Luciana Portinari</b></li><li><b>Rafael Matarazzo</b></li>
+      <li><b>Edilaine Cristina Munhoz</b><span>Sócia-diretora da Vignatax</span></li><li><b>Luciana Portinari</b><span>Advogada e sócia de contencioso tributário da Vignatax</span></li><li><b>Rafael Matarazzo</b><span>Advogado tributarista e diretor da área de consultoria tributária da Vignatax</span></li>
     </ul>
   </div>
 </section>
