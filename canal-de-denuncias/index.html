@@ -362,6 +362,26 @@
       .vitrine { display: none; }
     }
     @media (min-width: 900px) { .trilho p { display: none; } }
+    /* Celular: os 7 passos viram uma lista compacta numa tela só; no computador continuam as 7 telas cheias. */
+    .compacto .cena:not(#c0), .compacto .trilho { display: none; }
+    .compacto #c0 { padding-bottom: var(--e-24); }
+    .passos-m .lista { margin-top: var(--e-4); border-bottom: 1px solid var(--cor-noite-fio); }
+    .passos-m details { border-top: 1px solid var(--cor-noite-fio); }
+    .passos-m summary { display: grid; grid-template-columns: 2.75rem 1fr auto; align-items: center; gap: var(--e-3); min-height: 60px; padding: var(--e-3) 0; cursor: pointer; list-style: none; font: 700 1.0625rem/1.25 var(--fonte-titulo); letter-spacing: -0.01em; -webkit-tap-highlight-color: transparent; }
+    .passos-m summary::-webkit-details-marker { display: none; }
+    .passos-m summary .num { font: 800 1.5rem/1 var(--fonte-titulo); color: transparent; -webkit-text-stroke: 1px var(--cor-papel); }
+    .passos-m summary::after { content: "+"; font: 400 1.5rem/1 var(--fonte-titulo); color: var(--cor-tinta); transition: rotate 300ms var(--ease-saida); }
+    .passos-m details[open] summary::after { rotate: 45deg; }
+    .passos-m details[open] summary .num { color: var(--cor-acento); -webkit-text-stroke-color: var(--cor-acento); }
+    .passos-m summary:focus-visible { outline: 3px solid var(--cor-papel); outline-offset: 2px; }
+    .passos-m .corpo { padding: 0 0 var(--e-4) calc(2.75rem + var(--e-3)); }
+    .passos-m .corpo p { margin: 0 0 var(--e-3); font-size: var(--t-pequeno); color: var(--cor-noite-suave); max-width: none; }
+    .passos-m .corpo ul { list-style: none; margin: 0 0 var(--e-3); padding: 0; }
+    .passos-m .corpo li { position: relative; padding: var(--e-1) 0 var(--e-1) var(--e-6); font-size: var(--t-pequeno); }
+    .passos-m .corpo li::before { content: ""; position: absolute; left: 0; top: .8em; width: 12px; height: 3px; background: var(--cor-acento); }
+    .passos-m .corpo .pe { margin: var(--e-2) 0 0; }
+    .passos-m .corpo .carimbo { font-size: .75rem; }
+    .passos-m .botao { margin-top: var(--e-6); }
     /* Celular: encaixe suave. As seções de venda são mais altas que a tela; com encaixe obrigatório o dedo "briga" com a página. */
     @media (max-width: 899px) {
       html { scroll-snap-type: y proximity; }
@@ -592,6 +612,20 @@
         <div class="texto"><span class="n" aria-hidden="true">0${i + 1}</span><h2>${titulo}</h2><p>${frase}</p>${detalhe(itens, pags, carimbo)}</div></section>`);
       trilho.insertAdjacentHTML('beforeend', `<a href="#c${i + 1}">0${i + 1} ${carimbo}</a>`);
     });
+
+    // Celular: lista compacta dos 7 passos no lugar das 7 telas cheias.
+    if (matchMedia('(max-width: 899px)').matches) {
+      document.documentElement.classList.add('compacto');
+      main.insertAdjacentHTML('beforebegin', `<section class="dobra passos-m" id="passos" data-foto="0">
+        <div class="miolo"><div class="entra">
+          <p class="rotulo">O que tem no guia</p>
+          <h2>7 passos, do recebimento à conclusão</h2>
+          <p class="lead">Toque em um passo para ver o que ele traz.</p>
+          <div class="lista">${partes.map(([titulo, frase, itens, pags, carimbo], i) => `<details><summary><span class="num">0${i + 1}</span><span>${titulo}</span></summary>
+            <div class="corpo"><p>${frase}</p><ul>${itens.map(t => `<li>${t}</li>`).join('')}</ul><div class="pe"><span class="carimbo">${carimbo}</span><span class="pags">${pags}</span></div></div></details>`).join('')}</div>
+          <a class="botao" href="#compra">Comprar o guia por R$ 7,90</a>
+        </div></div></section>`);
+    }
 
     // Títulos e citação entram palavra por palavra.
     document.querySelectorAll('.cena h1, .cena h2, .dobra h2, .dobra blockquote').forEach(el => [...el.childNodes].filter(n => n.nodeType === 3 && n.data.trim()).forEach(n => {
