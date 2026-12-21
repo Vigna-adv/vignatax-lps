@@ -1,0 +1,39 @@
+/* Tokens | LP ebook Legal Ética | ver design/DESIGN-SYSTEM.md */
+:root {
+  --cor-papel: #F2F3F7;
+  --cor-papel-claro: #FFFFFF;
+  --cor-texto: #272626;
+  --cor-texto-suave: #5A5E70;
+  --cor-marinho: #232957;
+  --cor-marinho-escuro: #141836;
+  --cor-noite: #0A0D24;
+  --cor-noite-suave: #A9AEC4;
+  --cor-noite-fio: rgb(242 243 247 / 0.14);
+  --cor-acento: #DD0A14;
+  --cor-acento-hover: #B8000F;
+  --cor-fio: #C8CBD6;
+  --cor-borda-campo: #7C8094;
+
+  --fonte-titulo: "Spectral", Georgia, serif;
+  --fonte-texto: "Inter", Arial, sans-serif;
+
+  --t-h1: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --t-h2: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+  --t-corpo: 1.0625rem;
+  --t-pequeno: 0.9375rem;
+  --t-rotulo: 0.75rem;
+
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-6: 24px;
+  --e-8: 32px; --e-12: 48px; --e-16: 64px; --e-24: 96px; --e-32: 128px;
+
+  --raio: 4px;
+  --raio-botao: 999px;
+  --sombra-papel: 0 1px 0 var(--cor-fio), 0 12px 32px rgb(35 41 87 / 0.12);
+
+  --d-estado: 150ms;
+  --d-entrada: 300ms;
+  --ease-saida: cubic-bezier(.2, .8, .2, 1);
+  --ease-padrao: cubic-bezier(.4, 0, .2, 1);
+
+  --largura: 1180px;
+}

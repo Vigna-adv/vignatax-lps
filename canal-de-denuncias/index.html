@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prévia | E-book Canal de Denúncias</title>
+  <meta name="claude:search" content="Prévia de landing page de um e-book sobre o tratamento de denúncias em empresas, em 7 passos. A pessoa rola por cenas em tela cheia com fotos de escritório à noite, acompanha um trilho de progresso e responde um quiz de três perguntas. Visual escuro com vermelho, livro em 3D e título em fonte grotesca. Rascunho de página de vendas de e-book.">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* Prévia: título e subtítulo em grotesca moderna (pedido do Lucas, 11/12). O site da marca usa Spectral; decidir antes de levar ao tokens.css. */
+    :root { --fonte-titulo: "Bricolage Grotesque", "Inter", Arial, sans-serif; --rx: 0deg; --ry: 0deg; --cor-tinta: #FF5C64; --cor-painel: #141836; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+    body { margin: 0; background: var(--cor-noite); color: var(--cor-papel); font: 400 var(--t-corpo)/1.6 var(--fonte-texto); -webkit-font-smoothing: antialiased; }
+
+    /* Palco fixo: a sala fica, a foto troca em fusão a cada passo. */
+    .palco { position: fixed; inset: 0; overflow: hidden; }
+    /* A caixa da foto tem 116% da altura e y até 50%: os 14% de baixo (marca do plano gratuito) nunca entram no quadro. Zoom sempre >= 1. */
+    .palco img { position: absolute; left: 0; top: 0; width: 100%; height: 116%; object-fit: cover; object-position: var(--x, 65%) 40%; opacity: 0; --s0: var(--de, 1); --s: var(--para, 1.06); transform-origin: var(--ox, 65%) var(--oy, 30%); transform: scale(var(--s0)); transition: opacity 900ms var(--ease-padrao), transform var(--dur, 7s) var(--ease-saida); }
+    .palco img.on { opacity: 1; transform: scale(var(--s)); }
+    .palco::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(10 13 36 / .93) 0 34%, rgb(10 13 36 / 0) 70%); transition: background-color 600ms; }
+
+    main { position: relative; z-index: 1; }
+    .cena { min-height: 100vh; min-height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-items: center; padding-block: var(--e-16) var(--e-24); }
+    .texto { width: min(100% - 48px, 1180px); margin-inline: auto; }
+    .texto > * { max-width: 560px; opacity: 0; transform: translateY(20px); transition: opacity 350ms var(--ease-saida), transform 400ms var(--ease-saida); }
+    .vista .texto > * { opacity: 1; transform: none; }
+    .vista .texto > :nth-child(2) { transition-delay: 60ms; } .vista .texto > :nth-child(3) { transition-delay: 120ms; } .vista .texto > :nth-child(4) { transition-delay: 180ms; } .vista .texto > :nth-child(5) { transition-delay: 240ms; } .vista .texto > :nth-child(6) { transition-delay: 300ms; }
+
+    .rotulo { font-size: var(--t-rotulo); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cor-noite-suave); margin: 0 0 var(--e-4); }
+    h1, h2 { font-family: var(--fonte-titulo); font-weight: 700; letter-spacing: -0.04em; margin: 0 0 var(--e-6); text-wrap: balance; }
+    h1 { font-size: clamp(2.75rem, 1.4rem + 5.6vw, 6rem); line-height: .95; }
+    h1 u { display: inline-block; text-decoration: none; padding-bottom: .04em; background: linear-gradient(var(--cor-acento), var(--cor-acento)) 0 100% / 100% .09em no-repeat; animation: sobe 600ms var(--ease-saida) 500ms both, risca 700ms var(--ease-saida) 900ms both; }
+    @keyframes sobe { from { opacity: 0; transform: translateY(.5em); } }
+    @keyframes risca { from { background-size: 0 .09em; } }
+    h2 { font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem); line-height: .98; }
+    .n { display: block; font: 800 clamp(5rem, 3rem + 9vw, 11rem)/.8 var(--fonte-titulo); letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1.5px rgb(242 243 247 / .55); margin-bottom: var(--e-4); }
+    .texto p { margin: 0 0 var(--e-6); font: 400 1.25rem/1.45 var(--fonte-titulo); letter-spacing: -0.01em; }
+    .itens { list-style: none; margin: 0 0 var(--e-6); padding: 0; }
+    .itens li { position: relative; padding: var(--e-2) 0 var(--e-2) var(--e-8); border-top: 1px solid var(--cor-noite-fio); }
+    .itens li::before { content: ""; position: absolute; left: 0; top: 1.1em; width: 14px; height: 3px; background: var(--cor-acento); }
+    .texto > .pe { opacity: 1; transform: none; transition: none; }
+    .pe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-4) var(--e-6); margin-bottom: var(--e-6); }
+    .pags { font-size: var(--t-rotulo); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cor-noite-suave); }
+    .m { display: none; }
+    .carimbo { display: inline-block; transform: rotate(-4deg); border: 3px double var(--cor-tinta); background: rgb(10 13 36 / .55); color: var(--cor-tinta); font: 800 .9375rem/1 var(--fonte-texto); letter-spacing: .14em; text-transform: uppercase; padding: .6em .8em; }
+    /* Carimbada: toda vez que o selo entra na área visível da tela, a palavra chega de cima, bate, afunda um pouco e assenta. Sem objeto de carimbo. */
+    .selo { position: relative; display: inline-block; }
+    .selo::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--cor-tinta); transform: rotate(-4deg); opacity: 0; pointer-events: none; }
+    .cena:not(.bate) .carimbo { opacity: 0; }
+    .bate .carimbo { animation: marcar 450ms var(--ease-padrao) 80ms both; }
+    .bate .selo { animation: tranco 450ms var(--ease-padrao) 80ms both; }
+    .bate .selo::after { animation: onda 450ms var(--ease-saida) 80ms both; }
+    @keyframes marcar {
+      0% { opacity: 0; transform: rotate(-12deg) scale(1.9); }
+      32% { opacity: 1; transform: rotate(-4deg) scale(.9); }
+      48% { transform: rotate(-4deg) scale(1.04); }
+      100% { opacity: 1; transform: rotate(-4deg) scale(1); }
+    }
+    @keyframes tranco { 0%, 28%, 60%, 100% { translate: 0; } 34% { translate: 0 5px; } 46% { translate: 0 -1px; } }
+    @keyframes onda { 0%, 30% { opacity: 0; transform: rotate(-4deg) scale(1); } 34% { opacity: .7; } 100% { opacity: 0; transform: rotate(-4deg) scale(1.35, 1.7); } }
+    .botao { position: relative; overflow: hidden; display: inline-flex; align-items: center; min-height: 56px; padding: 0 var(--e-8); border-radius: var(--raio-botao); background: var(--cor-acento); color: #fff; font: 700 1.0625rem/1 var(--fonte-texto); text-decoration: none; transition: background-color var(--d-estado), translate var(--d-estado); }
+    .botao:hover { background: var(--cor-acento-hover); translate: 0 -2px; }
+    .botao::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, rgb(255 255 255 / 0) 40%, rgb(255 255 255 / .28) 50%, rgb(255 255 255 / 0) 60%) 130% 0 / 250% 100% no-repeat; transition: background-position 700ms var(--ease-saida); }
+    .botao:hover::after { background-position: -40% 0; }
+    /* Resposta ao toque: no celular não existe hover */
+    .botao, .op, .faq summary, .quem summary { -webkit-tap-highlight-color: transparent; }
+    .botao:active { scale: .97; }
+    .botao:focus-visible, .trilho a:focus-visible { outline: 3px solid var(--cor-papel); outline-offset: 3px; }
+
+    .ficha, .quiz { color-scheme: dark; }
+    /* Quiz "é para você?": uma pergunta por vez, resultado carimbado. Nada é enviado nem guardado. */
+    .quiz { min-height: 22rem; margin-top: var(--e-6); padding: var(--e-6); background: var(--cor-painel); border: 1px solid var(--cor-noite-fio); border-top: 3px solid var(--cor-acento); box-shadow: 0 16px 32px rgb(0 0 0 / .45); }
+    .quiz > * { animation: troca 350ms var(--ease-saida) both; }
+    @keyframes troca { from { opacity: 0; transform: translateX(16px); } }
+    .quiz .rotulo { display: flex; justify-content: space-between; gap: var(--e-4); margin-bottom: var(--e-2); }
+    .passo3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-1); margin-bottom: var(--e-4); }
+    .passo3 i { height: 4px; background: rgb(242 243 247 / .18); }
+    .passo3 i.f { background: var(--cor-acento); }
+    .quiz h3 { font: 700 1.375rem/1.2 var(--fonte-titulo); letter-spacing: -0.02em; margin: 0 0 var(--e-4); }
+    .quiz h3:focus { outline: none; }
+    .quiz p { margin: 0 0 var(--e-3); }
+    .op { display: block; width: 100%; min-height: 48px; margin-top: var(--e-2); padding: var(--e-3) var(--e-4); border: 1px solid var(--cor-noite-suave); border-radius: var(--raio); background: none; color: inherit; font: 500 1rem/1.3 var(--fonte-texto); text-align: left; cursor: pointer; transition: background-color var(--d-estado), color var(--d-estado), translate var(--d-estado); }
+    .op:hover, .op:active { background: var(--cor-papel); color: var(--cor-noite); translate: 4px 0; }
+    .op:focus-visible, .limpar:focus-visible { outline: 3px solid var(--cor-papel); outline-offset: 2px; }
+    .quiz .selo { margin-bottom: var(--e-4); }
+    .quiz .carimbo { animation: marcar 450ms var(--ease-padrao) 150ms both; }
+    .quiz .carimbo.neutro { color: var(--cor-noite-suave); border-color: var(--cor-noite-suave); }
+    .quiz .botao { margin-top: var(--e-2); }
+    .limpar { display: block; min-height: 44px; margin-top: var(--e-2); padding: 0; border: 0; background: none; color: var(--cor-noite-suave); font: 700 var(--t-pequeno)/1 var(--fonte-texto); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+    .limpar:hover { color: var(--cor-papel); }
+    /* No celular as duas fichas ficam recolhidas atrás de um botão; no desktop abrem sempre (o script cuida do atributo open). */
+    .quem summary { display: flex; justify-content: space-between; align-items: center; gap: var(--e-4); min-height: 56px; padding: 0 var(--e-4); border: 1px solid var(--cor-noite-suave); border-radius: var(--raio); font-weight: 700; cursor: pointer; list-style: none; }
+    .quem summary::-webkit-details-marker { display: none; }
+    .quem summary::after { content: "+"; font: 400 1.5rem/1 var(--fonte-titulo); color: var(--cor-tinta); transition: rotate 300ms var(--ease-saida); }
+    .quem[open] summary::after { rotate: 45deg; }
+    .quem[open] summary { margin-bottom: var(--e-4); }
+    .quem summary:focus-visible { outline: 3px solid var(--cor-papel); outline-offset: 2px; }
+    @media (min-width: 900px) { .quem summary { display: none; } }
+    .listas li { transition: background-color 300ms, color 300ms; }
+    .listas li.alvo { background: rgb(242 243 247 / .1); color: var(--cor-papel); }
+    .texto p.nota { font: 400 var(--t-pequeno)/1.5 var(--fonte-texto); letter-spacing: 0; color: var(--cor-noite-suave); margin-bottom: var(--e-6); }
+
+    /* Trilho do caso: um segmento por passo, acende conforme o caso avança */
+    .trilho { position: fixed; inset: auto 0 0; z-index: 2; padding: var(--e-8) 0 var(--e-4); background: linear-gradient(0deg, rgb(10 13 36 / .92), rgb(10 13 36 / 0)); }
+    .trilho > * { width: min(100% - 48px, 1180px); margin-inline: auto; }
+    .trilho p { margin-block: 0 var(--e-2); font-size: var(--t-rotulo); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cor-noite-suave); }
+    .trilho div { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--e-2); }
+    .trilho a { padding-top: var(--e-2); border-top: 3px solid rgb(242 243 247 / .22); color: var(--cor-noite-suave); font-size: var(--t-rotulo); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: border-color 500ms, color 500ms; }
+    .trilho a.feito { border-color: var(--cor-acento); }
+    .trilho a.ativo { border-color: var(--cor-acento); color: var(--cor-papel); }
+    .trilho a:hover { color: var(--cor-papel); }
+
+    /* Guia em 3D: capa escura com faixa vermelha, flutua na frente da foto em "o que você recebe" e inclina com o ponteiro */
+    .palco3d { position: relative; justify-self: center; width: min(100%, 380px); }
+    .guia3d { --w: clamp(150px, 46%, 190px); position: absolute; right: -8%; bottom: -6%; width: var(--w); perspective: 1200px; }
+    .livro { position: relative; aspect-ratio: 1 / 1.414; transform-style: preserve-3d; transform: rotateX(calc(5deg + var(--rx))) rotateY(calc(-26deg + var(--ry))); transition: transform 500ms var(--ease-saida); }
+    .livro .capa { position: absolute; inset: 0; overflow: hidden; transform: translateZ(var(--z, 11px)); background: linear-gradient(115deg, rgb(255 255 255 / .12), rgb(255 255 255 / 0) 42%), linear-gradient(90deg, var(--cor-acento) 0 9%, rgb(0 0 0 / 0) 9%), linear-gradient(180deg, rgb(10 13 36 / .92) 0 30%, rgb(10 13 36 / .25) 58%, rgb(10 13 36 / .94)), url(assets/cenas/cena-0.webp) 62% 20% / auto 135% no-repeat var(--cor-marinho); color: var(--cor-papel); border-radius: 2px 4px 4px 2px; padding: 12% 10% 10% 19%; display: flex; flex-direction: column; container-type: inline-size; }
+    .livro::before { content: ""; position: absolute; right: 0; top: 2px; width: calc(2 * var(--z, 11px)); height: calc(100% - 4px); transform: translateX(var(--z, 11px)) rotateY(90deg); background: repeating-linear-gradient(90deg, #E6E8EF 0 2px, #B9BDCB 2px 3px); }
+    .livro::after { content: ""; position: absolute; inset: 0; transform: translateZ(calc(-1 * var(--z, 11px))); background: var(--cor-noite); border-radius: 2px; box-shadow: 0 24px 40px rgb(0 0 0 / .6); }
+    /* Acabamento da capa: filete interno e um brilho que atravessa de tempos em tempos */
+    .capa::before { content: ""; position: absolute; inset: 5% 5% 5% 14%; border: 1px solid rgb(242 243 247 / .22); }
+    .capa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, rgb(255 255 255 / 0) 42%, rgb(255 255 255 / .18) 50%, rgb(255 255 255 / 0) 58%) 120% 0 / 250% 100% no-repeat; animation: brilho 6s ease-in-out infinite; }
+    @keyframes brilho { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
+    .capa small { font-size: 5cqw; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cor-noite-suave); }
+    .capa b { font: 700 13.5cqw/1 var(--fonte-titulo); letter-spacing: -0.03em; margin-top: 8%; }
+    .capa i { font: 800 50cqw/.8 var(--fonte-titulo); font-style: normal; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1px var(--cor-papel); margin-top: auto; }
+    .capa em { font: 700 4.4cqw/1.3 var(--fonte-texto); font-style: normal; letter-spacing: .12em; text-transform: uppercase; margin-top: 8%; }
+
+    .proximo { position: fixed; right: max(24px, (100vw - 1180px) / 2); bottom: 88px; z-index: 2; display: inline-flex; align-items: center; gap: var(--e-2); min-height: 48px; padding: 0 var(--e-6); border: 1px solid rgb(242 243 247 / .5); border-radius: var(--raio-botao); background: rgb(10 13 36 / .7); color: var(--cor-papel); font: 700 var(--t-pequeno)/1 var(--fonte-texto); cursor: pointer; transition: background-color var(--d-estado), opacity 300ms, translate 300ms var(--ease-saida); }
+    .proximo::after { content: "↓"; font-size: 1.125rem; transition: translate var(--d-estado); }
+    .proximo:hover { background: var(--cor-acento); border-color: var(--cor-acento); }
+    .proximo:hover::after { translate: 0 3px; }
+    .proximo:focus-visible { outline: 3px solid var(--cor-papel); outline-offset: 3px; }
+    .pos .proximo { opacity: 0; translate: 0 16px; pointer-events: none; visibility: hidden; }
+    .aviso { position: absolute; left: var(--e-4); top: var(--e-3); z-index: 2; margin: 0; max-width: calc(100% - 32px); font-size: var(--t-rotulo); line-height: 1.3; background: rgb(255 255 255 / .9); color: var(--cor-texto); padding: var(--e-1) var(--e-2); border-radius: var(--raio); }
+
+    /* Dobras de compra: fundo próprio, cobrem o palco. Entram em cascata quando chegam à tela. */
+    /* Cada dobra ocupa pelo menos a tela e encaixa como as cenas: um gesto, uma seção. */
+    .dobra { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-content: center; scroll-snap-align: start; scroll-snap-stop: always; padding: var(--e-16) var(--e-6); background: rgb(10 13 36 / .8); scroll-margin-top: 0; overflow-x: clip; }
+    .dobra.papel { background: rgb(20 24 54 / .78); }
+    .dobra .miolo { width: min(100%, 1180px); margin-inline: auto; display: grid; gap: var(--e-12) var(--e-24); }
+    .dobra .miolo > * { min-width: 0; }
+    .entra { opacity: 0; transform: translateY(20px); transition: opacity 350ms var(--ease-saida), transform 400ms var(--ease-saida); }
+    .vista .entra { opacity: 1; transform: none; }
+    .vista .entra:nth-child(2) { transition-delay: 100ms; } .vista .entra:nth-child(3) { transition-delay: 200ms; }
+    .dobra h2 { font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4rem); line-height: 1; margin-bottom: var(--e-6); }
+    .recebe h2, #compra h2 { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem); line-height: 1.02; }
+    .dobra p { margin: 0 0 var(--e-4); max-width: 60ch; }
+    .dobra .lead { font: 400 1.25rem/1.45 var(--fonte-titulo); letter-spacing: -0.01em; }
+    .dobra a:not(.botao) { color: inherit; text-underline-offset: .2em; }
+    .dobra :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+    mark { background: #FFE9A8; color: var(--cor-texto); font: 700 var(--t-rotulo)/1.4 var(--fonte-texto); letter-spacing: .04em; padding: 1px 6px; border-radius: var(--raio); white-space: nowrap; }
+
+    .args { list-style: none; counter-reset: a; margin: 0; padding: 0; }
+    .args li { counter-increment: a; position: relative; padding: var(--e-6) 0 var(--e-6) 6rem; }
+    .args li::after { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--cor-noite-fio); transform: scaleX(0); transform-origin: 0 50%; transition: transform 800ms var(--ease-saida) 150ms; }
+    .vista .args li::after { transform: none; }
+    .args li:hover { translate: 8px 0; }
+    .args li:hover::before { color: var(--cor-acento); -webkit-text-stroke-color: var(--cor-acento); }
+    .args li::before { content: "0" counter(a); position: absolute; left: 0; top: var(--e-6); font: 800 3.5rem/1 var(--fonte-titulo); letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 1px var(--cor-papel); transition: color 250ms, -webkit-text-stroke-color 250ms; }
+    .args b { display: block; font: 700 1.125rem/1.3 var(--fonte-titulo); letter-spacing: -0.01em; margin-bottom: var(--e-1); }
+    .miolo > .comparar { grid-column: 1 / -1; }
+    blockquote { margin: 0; padding-left: var(--e-6); border-left: 3px solid var(--cor-acento); font: 600 clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem)/1.3 var(--fonte-titulo); letter-spacing: -0.03em; }
+    blockquote footer { margin-top: var(--e-4); font: 700 var(--t-rotulo)/1.4 var(--fonte-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--cor-noite-suave); }
+    /* Página por dentro: recorte real do texto do guia, em vez de folha vazia */
+    .pagina { position: relative; z-index: 1; background: var(--cor-noite); border: 1px solid var(--cor-noite-fio); box-shadow: 0 24px 48px rgb(0 0 0 / .5); transform: perspective(1200px) rotateY(calc(-6deg + var(--ry) * .5)) rotateX(calc(2deg + var(--rx) * .5)); transition: transform 400ms var(--ease-saida); }
+    .pagina header { display: flex; justify-content: space-between; gap: var(--e-4); padding: var(--e-3) var(--e-6); background: var(--cor-acento); font-size: var(--t-rotulo); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .pagina h3 { font: 700 1.5rem/1.15 var(--fonte-titulo); letter-spacing: -0.03em; margin: var(--e-6) var(--e-6) var(--e-4); }
+    .pagina dl { margin: 0; padding: 0 var(--e-6); }
+    .pagina dl div { position: relative; padding: var(--e-3) 0 var(--e-3) var(--e-8); border-top: 1px solid var(--cor-noite-fio); }
+    .pagina dt { font-weight: 700; }
+    .pagina dd { margin: var(--e-1) 0 0; color: var(--cor-noite-suave); font-size: var(--t-pequeno); }
+    .pagina .legenda { margin: 0; padding: 0 var(--e-6) var(--e-4); font-size: var(--t-rotulo); color: var(--cor-noite-suave); }
+    .pagina footer { margin: 0 var(--e-6); padding: var(--e-4) 0 var(--e-6); border-top: 1px solid var(--cor-noite-fio); font-weight: 700; color: var(--cor-tinta); }
+    .comparar { width: 100%; border-collapse: collapse; font-size: var(--t-corpo); }
+    .comparar th, .comparar td { text-align: left; vertical-align: top; padding: var(--e-4); border-bottom: 1px solid var(--cor-noite-fio); }
+    .comparar thead th { font-size: var(--t-rotulo); letter-spacing: .14em; text-transform: uppercase; color: var(--cor-noite-suave); }
+    .comparar tbody th { font-weight: 500; color: var(--cor-noite-suave); width: 22%; }
+    .comparar td:last-child, .comparar thead th:last-child { background: var(--cor-marinho); color: var(--cor-papel); font-weight: 700; }
+    .comparar thead th:last-child { color: var(--cor-papel); border-top: 3px solid var(--cor-acento); }
+
+    .listas { display: grid; gap: var(--e-6); }
+    .nota-rodape { color: var(--cor-noite-suave); font-size: var(--t-pequeno); }
+    .listas h3 { font: 700 1.375rem/1.2 var(--fonte-titulo); letter-spacing: -0.02em; margin: 0 0 var(--e-4); }
+    .listas ul, .recebe ul { list-style: none; margin: 0; padding: 0; }
+    .listas li, .recebe li { position: relative; padding: var(--e-3) 0 var(--e-3) var(--e-8); border-top: 1px solid var(--cor-noite-fio); }
+    .listas li::before, .recebe li::before { content: ""; position: absolute; left: 0; top: 1.15em; width: 14px; height: 3px; background: var(--cor-acento); }
+    .listas .nao li::before { content: "×"; top: .5em; width: auto; height: auto; background: none; font-weight: 700; font-size: 1.25rem; line-height: 1.6; }
+    .listas .nao li { color: var(--cor-noite-suave); }
+
+    /* Foto do guia em moldura 3D que inclina com o ponteiro. A caixa da foto tem 116%: a faixa de baixo fica fora. */
+    .moldura { perspective: 1200px; }
+    .moldura div { aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--raio); transform: rotateY(calc(10deg + var(--ry))) rotateX(calc(2deg + var(--rx))); transition: transform 500ms var(--ease-saida); box-shadow: -1px 0 0 #2A3066, -2px 0 0 #141836, -3px 0 0 #2A3066, -4px 0 0 #141836, 0 28px 48px rgb(0 0 0 / .55); }
+    .moldura img { display: block; width: 100%; height: 116%; object-fit: cover; object-position: 50% 0; }
+    .preco { font: 800 clamp(2.5rem, 1.6rem + 3vw, 4rem)/1 var(--fonte-titulo); letter-spacing: -0.04em; margin: var(--e-8) 0 var(--e-2); }
+    .preco + p { color: var(--cor-noite-suave); font-size: var(--t-pequeno); margin-bottom: var(--e-6); }
+
+
+    .passos { list-style: none; margin: var(--e-8) 0 0; padding: 0; counter-reset: p; }
+    .passos li { counter-increment: p; display: grid; grid-template-columns: 3.5rem 1fr; align-items: center; padding: var(--e-4) 0; border-top: 1px solid var(--cor-noite-fio); font-family: var(--fonte-titulo); font-size: 1.125rem; }
+    .passos li::before { content: "0" counter(p); font: 800 1.75rem/1 var(--fonte-titulo); color: transparent; -webkit-text-stroke: 1px var(--cor-papel); }
+    .ficha { background: var(--cor-painel); border: 1px solid var(--cor-noite-fio); border-top: 3px solid var(--cor-acento); padding: var(--e-8); box-shadow: 0 16px 32px rgb(0 0 0 / .45); }
+    .ficha .campo { display: grid; gap: var(--e-1); margin-bottom: var(--e-4); }
+    .ficha label { font-weight: 700; font-size: var(--t-pequeno); }
+    .ficha input:not([type=checkbox]), .ficha select { width: 100%; min-height: 48px; padding: 0 var(--e-3); border: 1px solid var(--cor-noite-suave); border-radius: var(--raio); background: var(--cor-noite); color: var(--cor-papel); font: 400 1rem/1 var(--fonte-texto); }
+    .ficha :is(input, select):focus-visible { outline: 3px solid var(--cor-papel); outline-offset: 1px; }
+    .ficha [aria-invalid=true] { border-color: var(--cor-tinta); border-width: 2px; }
+    .ficha small { font-size: var(--t-pequeno); color: var(--cor-noite-suave); }
+    .ficha .erro { color: var(--cor-tinta); font-weight: 700; }
+    .ficha .erro:empty { display: none; }
+    .ficha .aceite { display: flex; gap: var(--e-3); align-items: flex-start; font-weight: 400; margin-top: var(--e-4); }
+    .ficha .aceite input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--cor-acento); }
+    .ficha .botao { width: 100%; justify-content: center; border: 0; cursor: pointer; margin-top: var(--e-6); }
+    .ficha .botao:focus-visible { outline-color: var(--cor-papel); }
+    .ficha [role=status] { margin: var(--e-4) 0 0; font-weight: 700; }
+    .ficha [role=status]:empty { display: none; }
+
+    .faq details { border-top: 1px solid var(--cor-noite-fio); }
+    .faq details:last-child { border-bottom: 1px solid var(--cor-noite-fio); }
+    .faq summary { display: flex; gap: var(--e-4); align-items: center; min-height: 64px; padding: var(--e-4) 0; cursor: pointer; list-style: none; font: 600 1.25rem/1.25 var(--fonte-titulo); letter-spacing: -0.02em; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; flex: none; margin-left: auto; font: 400 1.75rem/1 var(--fonte-titulo); color: var(--cor-tinta); transition: rotate 300ms var(--ease-saida); }
+    .faq details[open] summary::after { rotate: 45deg; }
+    .faq details p { padding-bottom: var(--e-6); animation: abrir 350ms var(--ease-saida); }
+    @keyframes abrir { from { opacity: 0; transform: translateY(-8px); } }
+
+    /* Dobras de venda, V3: a foto de fundo continua trocando, títulos entram palavra por palavra e cada dobra tem um gesto próprio. */
+    .pal { display: inline-block; opacity: 0; transform: translateY(.5em); transition: opacity 400ms var(--ease-saida), transform 500ms var(--ease-saida); transition-delay: calc(var(--k) * 45ms); }
+    .vista .pal { opacity: 1; transform: none; }
+    /* Listas numeradas entram em cascata */
+    .args li, .passos li { opacity: 0; transform: translateY(16px); transition: opacity 400ms var(--ease-saida), transform 500ms var(--ease-saida), translate 250ms var(--ease-saida); }
+    .vista :is(.args, .passos) li { opacity: 1; transform: none; }
+    .vista :is(.args, .passos) li:nth-child(1) { transition-delay: 200ms, 200ms, 0s; }
+    .vista :is(.args, .passos) li:nth-child(2) { transition-delay: 350ms, 350ms, 0s; }
+    .vista :is(.args, .passos) li:nth-child(3) { transition-delay: 500ms, 500ms, 0s; }
+    /* Por dentro: a página sai de uma pilha de folhas, as 3 práticas levam um X e as outras 3 ficam tarjadas */
+    .pilha { position: relative; justify-self: center; width: min(100%, 480px); }
+    .pilha::before, .pilha::after { content: ""; position: absolute; inset: 0; background: var(--cor-painel); border: 1px solid var(--cor-noite-fio); transition: transform 800ms var(--ease-saida) 250ms; }
+    .vista .pilha::before { transform: rotate(-4deg) translate(-16px, 10px); }
+    .vista .pilha::after { transform: rotate(3deg) translate(18px, 6px); }
+    .pagina dl div::before { content: "×"; position: absolute; left: 0; top: var(--e-2); font: 800 1.5rem/1.4 var(--fonte-titulo); color: var(--cor-tinta); opacity: 0; }
+    .vista .pagina dl div::before { animation: xis 400ms var(--ease-padrao) 700ms both; }
+    .vista .pagina dl div:nth-child(2)::before { animation-delay: 1000ms; }
+    .vista .pagina dl div:nth-child(3)::before { animation-delay: 1300ms; }
+    @keyframes xis { from { opacity: 0; transform: scale(2.4) rotate(-25deg); } 60% { opacity: 1; transform: scale(.9); } to { opacity: 1; transform: none; } }
+    .tarjas { display: grid; gap: var(--e-3); margin: 0 var(--e-6); padding: var(--e-4) 0; border-top: 1px solid var(--cor-noite-fio); }
+    .tarjas i { height: 12px; width: 82%; background: rgb(242 243 247 / .16); transform: scaleX(0); transform-origin: 0 50%; transition: transform 600ms var(--ease-saida) 1500ms; }
+    .tarjas i:nth-child(2) { width: 64%; transition-delay: 1650ms; }
+    .tarjas i:nth-child(3) { width: 74%; transition-delay: 1800ms; }
+    .vista .tarjas i { transform: none; }
+    /* Por que pagar: sinete girando devagar */
+    .sinete { display: block; width: 148px; margin-top: var(--e-8); }
+    .sinete text { font: 700 15px var(--fonte-texto); fill: var(--cor-noite-suave); }
+    .sinete .gira { transform-origin: 100px 100px; animation: girar 30s linear infinite; }
+    .sinete .sete { font: 800 84px var(--fonte-titulo); fill: none; stroke: var(--cor-tinta); stroke-width: 1.5; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    /* Para quem: duas fichas que entram pelos lados; os vistos são desenhados um a um */
+    .listas > div { padding: var(--e-8); border: 1px solid var(--cor-noite-fio); background: rgb(10 13 36 / .72); opacity: 0; transition: opacity 500ms var(--ease-saida), transform 700ms var(--ease-saida); }
+    .listas .sim { border-top: 3px solid var(--cor-acento); transform: translateX(-40px) rotate(-2deg); }
+    .listas .nao { border-style: dashed; transform: translateX(40px) rotate(2deg); transition-delay: 120ms; }
+    .vista .listas > div { opacity: 1; transform: none; }
+    .listas .sim li::before { top: .95em; height: 8px; background: none; border: solid var(--cor-acento); border-width: 0 0 3px 3px; transform: rotate(-45deg) scale(0); transition: transform 350ms var(--ease-saida) 500ms; }
+    .listas .sim li:nth-child(2)::before { transition-delay: 650ms; }
+    .listas .sim li:nth-child(3)::before { transition-delay: 800ms; }
+    .vista .sim li::before { transform: rotate(-45deg); }
+    .sim li b { background: linear-gradient(var(--cor-acento), var(--cor-acento)) 0 100% / 0 2px no-repeat; transition: background-size 300ms var(--ease-saida); }
+    .sim li:hover b { background-size: 100% 2px; }
+    /* Próxima denúncia: os 6 carimbos batem em sequência */
+    .ordem { display: flex; flex-wrap: wrap; gap: var(--e-4); list-style: none; margin: var(--e-6) 0; padding: 0; }
+    .ordem .carimbo { opacity: 0; font-size: var(--t-pequeno); }
+    .vista .ordem .carimbo { animation: marcar 450ms var(--ease-padrao) both; animation-delay: calc(700ms + var(--k) * 200ms); }
+    /* Compra: o livro flutua ao lado do formulário */
+    /* Vitrine: livro maior e mais grosso, sob um foco de luz, com sombra no chão e a ficha do que ele traz ao lado */
+    .vitrine { display: grid; grid-template-columns: 300px 1fr; gap: var(--e-4); align-items: center; margin: var(--e-16) 0 var(--e-32); }
+    /* O conjunto (livro, páginas e luz) se reflete no chão, como foto de produto. Onde o navegador não reflete, fica a sombra do próprio livro. */
+    .guia3d.solto { position: relative; right: auto; bottom: auto; --w: 210px; -webkit-box-reflect: below 10px linear-gradient(rgb(0 0 0 / 0) 58%, rgb(0 0 0 / .3)); }
+    .solto::before { content: ""; position: absolute; inset: -30% -55%; background: radial-gradient(closest-side, rgb(242 243 247 / .16), rgb(242 243 247 / 0)); pointer-events: none; }
+    .solto .livro { --z: 17px; animation: flutuar 6s ease-in-out infinite alternate; }
+    @keyframes flutuar { from { translate: 0 0; rotate: y -5deg; } to { translate: 0 -10px; rotate: y 8deg; } }
+    /* Duas páginas internas saem de trás do livro em leque */
+    .folha { position: absolute; inset: 5% 0 5% 22%; background: linear-gradient(var(--cor-acento) 0 0) 0 0 / 100% 9% no-repeat, repeating-linear-gradient(180deg, rgb(242 243 247 / 0) 0 11px, rgb(242 243 247 / .2) 11px 14px) 50% 62% / 76% 64% no-repeat, var(--cor-noite); border: 1px solid var(--cor-noite-fio); box-shadow: 0 12px 24px rgb(0 0 0 / .45); transform-origin: 0 100%; transition: transform 900ms var(--ease-saida) 500ms; }
+    .vista .f1 { transform: rotate(7deg) translateX(14px); }
+    .vista .f2 { transform: rotate(14deg) translateX(16px); }
+    .vitrine:hover .f1 { transform: rotate(9deg) translateX(18px); transition-delay: 0s; transition-duration: 400ms; }
+    .vitrine:hover .f2 { transform: rotate(18deg) translateX(22px); transition-delay: 0s; transition-duration: 400ms; }
+    .specs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-4); }
+    .specs li { display: flex; align-items: center; gap: var(--e-3); font-size: var(--t-rotulo); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .specs li::before { content: ""; flex: none; width: 24px; height: 2px; background: var(--cor-acento); transform: scaleX(0); transform-origin: 0 50%; transition: transform 500ms var(--ease-saida) 700ms; }
+    .specs li:nth-child(2)::before { transition-delay: 850ms; }
+    .specs li:nth-child(3)::before { transition-delay: 1000ms; }
+    .vista .specs li::before { transform: none; }
+    /* Perguntas: numeradas, com abertura suave onde o navegador permite */
+    .faq { counter-reset: q; interpolate-size: allow-keywords; }
+    .faq summary { transition: padding-left 250ms var(--ease-saida); }
+    .faq summary::before { counter-increment: q; content: "0" counter(q); flex: none; width: 2.25rem; font: 800 1rem/1 var(--fonte-titulo); color: var(--cor-noite-suave); transition: color 250ms; }
+    .faq summary:hover, .faq summary:active { padding-left: var(--e-2); }
+    .faq summary:hover::before, .faq details[open] summary::before { color: var(--cor-tinta); }
+    .faq details::details-content { block-size: 0; overflow: clip; transition: block-size 350ms var(--ease-saida), content-visibility 350ms allow-discrete; }
+    .faq details[open]::details-content { block-size: auto; }
+    .faq details p { padding-left: calc(2.25rem + var(--e-4)); }
+
+    /* Acabamento: grão de filme sobre a página, luz que segue o ponteiro (desktop), linha de progresso no topo e seta do hero convidando a rolar. */
+    body::before { content: ""; position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: .06; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+    .fio { position: fixed; inset: 0 0 auto; z-index: 4; height: 3px; background: var(--cor-acento); transform: scaleX(var(--prog, 0)); transform-origin: 0 50%; }
+    #c0 .pal { opacity: 1; transform: none; animation: sobe 600ms var(--ease-saida) both; animation-delay: calc(150ms + var(--k) * 70ms); }
+    body:not(.fora-hero) .proximo::after { animation: cutuca 1.6s ease-in-out infinite; }
+    @keyframes cutuca { 50% { translate: 0 4px; } }
+    @media (hover: hover) and (min-width: 900px) {
+      body::after { content: ""; position: fixed; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(460px circle at var(--mx, 70%) var(--my, 30%), rgb(242 243 247 / .07), rgb(242 243 247 / 0)); }
+    }
+
+    /* Fora das cenas: trilho e guia saem; no celular entra a barra de compra (menos sobre o formulário). */
+    .trilho { transition: opacity 400ms, translate 400ms var(--ease-saida); }
+    .pos .trilho { opacity: 0; translate: 0 24px; pointer-events: none; visibility: hidden; transition: opacity 400ms, translate 400ms var(--ease-saida), visibility 0s 400ms; }
+    .barra { position: fixed; inset: auto 0 0; z-index: 3; display: none; padding: var(--e-2) var(--e-4) max(var(--e-3), env(safe-area-inset-bottom)); background: var(--cor-noite); border-top: 1px solid var(--cor-noite-fio); translate: 0 110%; transition: translate 400ms var(--ease-saida); }
+    .barra p { margin: 0 0 var(--e-1); text-align: center; font-size: var(--t-rotulo); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cor-noite-suave); }
+    .barra .botao { width: 100%; justify-content: center; min-height: 48px; }
+    .fora-hero:not(.na-compra) .barra { translate: 0; }
+    .topo { position: fixed; top: var(--e-4); right: max(24px, (100vw - 1180px) / 2); z-index: 3; display: none; align-items: center; gap: var(--e-4); padding: var(--e-1) var(--e-1) var(--e-1) var(--e-6); border-radius: var(--raio-botao); background: rgb(10 13 36 / .88); border: 1px solid var(--cor-noite-fio); font: 700 1rem/1 var(--fonte-titulo); opacity: 0; translate: 0 -12px; pointer-events: none; transition: opacity 300ms, translate 300ms var(--ease-saida); }
+    .topo .botao { min-height: 44px; padding: 0 var(--e-6); font-size: var(--t-pequeno); }
+    .fora-hero:not(.na-compra) .topo { opacity: 1; translate: 0; pointer-events: auto; }
+
+    @media (min-width: 900px) {
+      .topo { display: flex; }
+      .dobra .miolo.dois { grid-template-columns: 5fr 7fr; align-items: start; }
+      .dobra .miolo.meio { grid-template-columns: 1fr 1fr; align-items: center; }
+    }
+    @media (max-width: 899px) {
+      /* Celular: o rodapé fixo (trilho + botão de compra) tem cerca de 112px. A cena reserva esse espaço e cabe em telas a partir de 600px de altura. */
+      .cena { align-items: start; padding-block: var(--e-12) var(--e-32); }
+      #c0 { padding-block: var(--e-24) var(--e-16); }
+      h1, .cena h2, .itens { margin-bottom: var(--e-4); }
+      .texto > :last-child { margin-bottom: 0; }
+      /* No celular cada foto pode ter zoom e ponto de fuga próprios (--dem, --pm, --oym), para o assunto cair na faixa livre acima do rodapé. */
+      .palco img { --s0: var(--dem, var(--de, 1)); --s: var(--pm, var(--para, 1.06)); object-position: var(--xm, 62%) 40%; transform-origin: 50% var(--oym, var(--oy, 30%)); }
+      .palco::after { background: linear-gradient(180deg, rgb(10 13 36) 0 34%, rgb(10 13 36 / .95) 40% 56%, rgb(10 13 36 / 0) 84%); }   /* topo opaco: esconde a borda de cima da foto da cena 1, que desce no celular */
+      .n { font-size: 3.5rem; margin-bottom: var(--e-2); }
+      .itens li { font-size: var(--t-pequeno); }
+      .m { display: inline; } .d { display: none; }
+      .texto p { font-size: 1.0625rem; margin-bottom: var(--e-4); }
+      .trilho a { font-size: 0; padding-top: 0; }
+      .dobra { padding-block: var(--e-16) var(--e-24); }
+      .barra { display: block; }
+      .proximo, .barra p { display: none; }
+      .fora-hero .trilho { bottom: calc(56px + max(var(--e-3), env(safe-area-inset-bottom))); padding-block: var(--e-2); background: var(--cor-noite); border-top: 1px solid var(--cor-noite-fio); }
+      .fora-hero:not(.pos) .barra { border-top-color: transparent; }
+      .na-compra .trilho { bottom: 0; }
+      .comparar th, .comparar td { padding: var(--e-3) var(--e-2); font-size: var(--t-pequeno); }
+      .ficha { padding: var(--e-6) var(--e-4); }
+      .faq { padding-bottom: var(--e-32); }
+      /* Trilho tocável: a linha tem 3px, a área de toque tem 25px */
+      .trilho a { position: relative; overflow: visible; }
+      .trilho a::after { content: ""; position: absolute; inset: -16px 0 -6px; }
+      body:not(.fora-hero) .trilho p::after { content: "↓"; display: inline-block; margin-left: var(--e-2); animation: cutuca 1.6s ease-in-out infinite; }
+      .dobra .miolo { gap: var(--e-8); }
+      .palco3d { width: min(100%, 260px); }
+      .args li { padding-left: 3.75rem; } .args li::before { font-size: 2.25rem; }
+      .listas > div { padding: var(--e-6) var(--e-4); }
+      .sinete { width: 104px; margin-top: var(--e-6); }
+      .vitrine { display: none; }
+    }
+    @media (min-width: 900px) { .trilho p { display: none; } }
+    @media (max-width: 899px) and (max-height: 700px) { .n { font-size: 2.5rem; } h1 { font-size: 2.5rem; } .cena h2 { font-size: 2rem; } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-snap-type: none; scroll-behavior: auto; }
+      .palco img, .palco img.on { transition: none; transform: scale(var(--s)); }
+      .texto > * { transition: none; transform: none; opacity: 1; }
+      .livro { transform: rotateX(5deg) rotateY(-26deg); }
+      .entra, .moldura div, .pagina { transition: none; transform: none; opacity: 1; }
+      .faq details p { animation: none; }
+      .bate .carimbo, .bate .selo, .bate .selo::after { animation: none; }
+      .pal, .args li, .passos li, .listas > div, .tarjas i, .args li::after, .pilha::before, .pilha::after, .listas .sim li::before { transition: none; }
+      .pal, .args li, .passos li, .listas > div { opacity: 1; transform: none; }
+      .tarjas i, .args li::after { transform: none; }
+      .listas .sim li::before { transform: rotate(-45deg); }
+      .pagina dl div::before, .ordem .carimbo { animation: none; opacity: 1; }
+      .sinete .gira, .solto .livro, .capa::after { animation: none; }
+      .folha, .botao::after { transition: none; }
+      #c0 .pal, h1 u, body:not(.fora-hero) .proximo::after, body:not(.fora-hero) .trilho p::after, .quiz > *, .quiz .carimbo { animation: none; }
+      .specs li::before { transition: none; transform: none; }
+      .faq details::details-content { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="palco" aria-hidden="true"></div>
+  <i class="fio" aria-hidden="true"></i>
+  <main>
+    <section class="cena vista" id="c0">
+      <div class="texto">
+        <p class="rotulo">Para quem recebe e trata denúncias na empresa</p>
+        <h1>Quando a denúncia cai <u>na sua mesa</u></h1>
+        <p><span class="d">O que fazer primeiro, o que evitar, quem envolver e o que registrar. O e-book Canal de Denúncias organiza o tratamento em 7 passos. O último é um checklist para avaliar a sua empresa.</span><span class="m">O que fazer primeiro, o que evitar e o que registrar. 7 passos em ordem, o último é um checklist.</span></p>
+        <p class="nota">Escrito por especialistas da Legal Ética. <mark>a confirmar: Gestão LE</mark></p>
+        <a class="botao" href="#compra">Comprar o guia por R$ 7,90</a>
+        <p class="nota" style="margin-top:12px">Cerca de 30 páginas. Formulário de 5 campos, depois pagamento pela Hotmart.</p>
+      </div>
+    </section>
+
+    <div class="venda">
+    <section class="dobra papel" id="por-dentro" data-foto="2">
+      <div class="miolo meio">
+        <div class="entra">
+          <p class="rotulo">Por dentro do guia · passo 1, página 7</p>
+          <h2>O que não fazer quando a denúncia chega</h2>
+          <p class="lead">O guia lista 6 práticas a evitar no recebimento e explica o problema de cada uma. Três delas estão <span class="d">aqui ao lado</span><span class="m">logo abaixo</span>.</p>
+        </div>
+        <div class="pilha entra"><article class="pagina" aria-label="Recorte da página 7 do guia">
+          <header><span>Passo 1</span><span>Página 7</span></header>
+          <h3>O que evitar e por que é um problema</h3>
+          <dl>
+            <div><dt>Compartilhar a denúncia em grupos de mensagens.</dt><dd>Amplia o acesso indevido a informações confidenciais.</dd></div>
+            <div><dt>Encaminhar o relato ao possível denunciado.</dt><dd>Pode comprometer a apuração e gerar riscos de retaliação.</dd></div>
+            <div><dt>Prometer punições ou resultados.</dt><dd>Antecipa conclusões sem análise dos fatos.</dd></div>
+          </dl>
+          <div class="tarjas" aria-hidden="true"><i></i><i></i><i></i></div>
+          <footer>+ 3 práticas a evitar no guia</footer>
+          <p class="legenda">Ilustração com o texto da versão em aprovação. A diagramação final pode mudar.</p>
+        </article></div>
+      </div>
+    </section>
+
+    <section class="dobra" id="porque" data-foto="4">
+      <div class="miolo dois">
+        <div class="entra">
+          <p class="rotulo">Há conteúdo gratuito. Por que pagar?</p>
+          <h2>Um guia escrito por especialistas da Legal Ética</h2>
+          <p class="lead">Há artigos gratuitos sobre o tema. Este guia põe em um só documento a sequência inteira, do primeiro cuidado ao encerramento, com as listas e os quadros de cada passo.</p>
+          <svg class="sinete" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="giro" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><g class="gira"><text><textPath href="#giro" textLength="484">E-BOOK CANAL DE DENÚNCIAS · 7 PASSOS ·</textPath></text></g><text class="sete" x="100" y="129" text-anchor="middle">7</text></svg>
+        </div>
+        <ol class="args entra">
+          <li><b>Quem escreveu</b>Especialistas da Legal Ética, empresa que vende canal de denúncias e oferece uma plataforma de gestão de denúncias.</li>
+          <li><b>O que está organizado</b>O caminho de uma denúncia em 7 passos, na ordem em que acontecem.</li>
+          <li><b>O que já vem pronto para adaptar</b>Os 10 campos do registro, a matriz de risco em 4 níveis e a estrutura do relatório em 9 partes. São quadros de referência, não modelos para preencher.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="dobra papel" id="para-quem" data-foto="5">
+      <div class="miolo meio" style="align-items:start">
+        <div class="entra">
+          <h2>Descubra se este e-book é para você</h2>
+          <p class="lead">Três perguntas mostram para quem é este guia. Nada do que você responder é enviado ou guardado.</p>
+          <div class="quiz"></div>
+        </div>
+        <div class="entra">
+        <details class="quem"><summary>Ver a lista: para quem é e para quem não é</summary>
+        <div class="listas">
+          <div class="sim">
+            <h3>É para</h3>
+            <ul>
+              <li><b>RH ou Departamento Pessoal</b> que recebe as denúncias e conduz o caso sem área de compliance.</li>
+              <li><b>Compliance de uma ou duas pessoas</b> que quer a mesma sequência em todos os casos.</li>
+              <li><b>Sócio, diretor ou jurídico</b> que recebeu um caso e precisa definir quem cuida de quê.</li>
+            </ul>
+          </div>
+          <div class="nao">
+            <h3>Não é para</h3>
+            <ul>
+              <li>Quem quer fazer uma denúncia.</li>
+              <li>Quem procura como implantar ou divulgar um canal.</li>
+              <li>Quem precisa de orientação jurídica sobre um caso específico.</li>
+            </ul>
+          </div>
+        </div>
+        </details>
+        <p class="nota-rodape" style="margin-top:24px">Quer fazer uma denúncia? Esta página não recebe relatos. <a href="/orientacao-denuncia">Veja a orientação para encontrar o canal certo</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="dobra" id="recebe" data-foto="0">
+      <div class="miolo meio">
+        <div class="palco3d entra" aria-hidden="true"><div class="moldura"><div><img src="assets/cenas/guia-retrato.webp" alt="" loading="lazy"></div></div><div class="guia3d"><div class="livro"><div class="capa"><small>E-book</small><b>Canal de Denúncias</b><i>7</i><em>passos para tratar uma denúncia</em></div></div></div></div>
+        <div class="recebe entra">
+          <h2>O que você recebe por R$ 7,90</h2>
+          <ul>
+            <li>O e-book “Canal de Denúncias”: cerca de 30 páginas diagramadas sobre o tratamento de uma denúncia, do recebimento à conclusão.</li>
+            <li>7 passos na ordem do tratamento, dos primeiros cuidados à documentação e conclusão.</li>
+            <li>No passo 7, um checklist de sim ou não, em 6 blocos, para avaliar se a empresa está preparada. É autoavaliação: não é certificação nem comprovação de conformidade.</li>
+            <li>Não inclui modelos prontos para preencher nem um caso de exemplo do início ao fim.</li>
+            <li>Entrega pela Hotmart após o pagamento. <mark>formato e acesso a confirmar</mark></li>
+          </ul>
+          <p class="preco">R$ 7,90</p>
+          <p>Pagamento pela Hotmart. <mark>formas de pagamento a confirmar</mark></p>
+          <a class="botao" href="#compra">Comprar o guia por R$ 7,90</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="dobra papel" id="proxima" data-foto="6">
+      <div class="miolo meio">
+        <blockquote class="entra">“Pequenas falhas no início podem gerar grandes problemas durante a apuração.”<footer>Do guia, página 7 <mark>a confirmar na versão aprovada</mark></footer></blockquote>
+        <div class="entra">
+          <h2>Na próxima denúncia, você abre o guia no passo 1</h2>
+          <p class="lead">Você segue uma ordem: receber, registrar, avaliar o risco, definir quem cuida, apurar e concluir. O que cada passo pede está escrito, e o checklist ajuda a ver o que a sua empresa ainda não tem.</p>
+          <ul class="ordem" aria-hidden="true"><li class="carimbo" style="--k:0">Recebida</li><li class="carimbo" style="--k:1">Registrada</li><li class="carimbo" style="--k:2">Classificada</li><li class="carimbo" style="--k:3">Atribuída</li><li class="carimbo" style="--k:4">Organizada</li><li class="carimbo" style="--k:5">Concluída</li></ul>
+          <p>O guia organiza o processo. As decisões de cada caso continuam com a empresa.</p>
+          <a class="botao" href="#compra">Comprar o guia por R$ 7,90</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="dobra" id="compra" data-foto="7">
+      <div class="miolo meio" style="align-items:start">
+        <div class="entra">
+          <h2>Compre o guia em 3 passos</h2>
+          <p class="preco">R$ 7,90</p>
+          <p>Pagamento pela Hotmart.</p>
+          <ol class="passos">
+            <li>Preencha os 5 campos.</li>
+            <li>Pague R$ 7,90 na Hotmart.</li>
+            <li><span>Receba o acesso ao guia pela Hotmart. <mark>como chega: a confirmar</mark></span></li>
+          </ol>
+          <div class="vitrine"><div class="guia3d solto" aria-hidden="true"><i class="folha f2"></i><i class="folha f1"></i><div class="livro"><div class="capa"><small>Legal Ética · E-book</small><b>Canal de Denúncias</b><i>7</i><em>passos para tratar uma denúncia</em></div></div></div><ul class="specs"><li>7 passos em ordem</li><li>Cerca de 30 páginas</li><li>Checklist em 6 blocos</li></ul></div>
+        </div>
+        <form class="ficha entra" novalidate>
+          <div class="campo"><label for="f-nome">Nome</label><input id="f-nome" name="nome" autocomplete="name" required aria-describedby="e-nome"><small class="erro" id="e-nome" data-msg="Informe seu nome."></small></div>
+          <div class="campo"><label for="f-email">E-mail corporativo</label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="a-email e-email"><small id="a-email">Se não tiver, use o e-mail que você mais acompanha.</small><small class="erro" id="e-email" data-msg="Confira o e-mail. Exemplo: nome@empresa.com.br"></small></div>
+          <div class="campo"><label for="f-tel">WhatsApp</label><input id="f-tel" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required pattern="(\D*\d){10,13}\D*" aria-describedby="a-tel e-tel"><small id="a-tel">Com DDD.</small><small class="erro" id="e-tel" data-msg="Informe o número com DDD."></small></div>
+          <div class="campo"><label for="f-porte">Número de funcionários</label><select id="f-porte" name="funcionarios" required aria-describedby="a-porte e-porte"><option value="">Escolha</option><option>Até 50</option><option>51 a 200</option><option>201 a 1.000</option><option>Mais de 1.000</option></select><small id="a-porte">Uma estimativa serve. <mark>faixas a confirmar</mark></small><small class="erro" id="e-porte" data-msg="Escolha uma faixa."></small></div>
+          <div class="campo"><label for="f-canal">A empresa já tem canal de denúncias?</label><select id="f-canal" name="canal" required aria-describedby="a-canal e-canal"><option value="">Escolha</option><option>Não</option><option>Sim, interno</option><option>Sim, com fornecedor</option></select><small id="a-canal">Interno é o que a própria empresa opera, como e-mail ou formulário.</small><small class="erro" id="e-canal" data-msg="Escolha uma opção."></small></div>
+          <small>A Legal Ética vende canal de denúncias. Seus dados ficam registrados ao enviar este formulário, mesmo que você não conclua o pagamento. O contato comercial depende da opção abaixo. <a href="#compra">Política de Privacidade</a> <mark>link a confirmar</mark></small>
+          <label class="aceite"><input type="checkbox" name="aceite"><span>Aceito que a Legal Ética fale comigo, por WhatsApp ou e-mail, sobre canal de denúncias.</span></label>
+          <small>Opcional. Você compra o guia marcando ou não. <mark>Jurídico decide</mark></small>
+          <button class="botao" type="submit">Comprar o guia por R$ 7,90</button>
+          <small style="display:block;text-align:center;margin-top:8px">Você segue para o pagamento na Hotmart.</small>
+          <p role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="dobra papel" id="perguntas" data-foto="3">
+      <div class="miolo dois">
+        <h2 class="entra">Perguntas frequentes</h2>
+        <div class="faq entra">
+          <details><summary>Já temos canal de denúncias. O guia serve?</summary><p>O guia trata do que vem depois que a denúncia chega. <mark>a confirmar com o autor</mark></p></details>
+          <details><summary>30 páginas não é pouco?</summary><p>São cerca de 30 páginas para 7 passos, e o último é um checklist. Cada passo trata de um momento do caso, dos primeiros cuidados à documentação e conclusão.</p></details>
+          <details><summary>É propaganda da Legal Ética?</summary><p>A Legal Ética vende canal de denúncias e avisa isso nesta página. O conteúdo do guia são os 7 passos listados acima. A Legal Ética aparece só na última página.</p></details>
+          <details><summary>Por que preencher um formulário antes de pagar?</summary><p>Porque a Legal Ética quer saber quem compra o guia e, se você aceitar, apresentar o canal de denúncias. O aceite é opcional e não muda a compra. <mark>Jurídico decide</mark></p></details>
+          <details><summary>Como recebo o guia? Tem nota fiscal?</summary><p>A Hotmart libera o acesso depois que o pagamento é confirmado. <mark>formato, prazo e nota fiscal a confirmar</mark></p></details>
+          <details><summary>E se o guia não servir para mim?</summary><p>Você pode pedir reembolso pela Hotmart em até <mark>prazo a confirmar</mark>.</p></details>
+          <details><summary>O guia garante que a empresa cumpre a lei?</summary><p>Não. Ele organiza as etapas do tratamento de uma denúncia. Não substitui orientação jurídica nem analisa o caso da sua empresa.</p></details>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+  <div class="topo"><span>R$ 7,90</span><a class="botao" href="#compra">Comprar o guia</a></div>
+  <div class="barra"><p>7 passos, o último é um checklist</p><a class="botao" href="#compra">Comprar o guia por R$ 7,90</a></div>
+  <button class="proximo" type="button" aria-label="Ir para o próximo passo"><span>Ver os 7 passos</span></button>
+  <nav class="trilho" aria-label="Os 7 passos do guia"><p aria-live="polite"></p><div></div></nav>
+  <p class="aviso">Prévia: fotos do plano gratuito (regerar no pago antes de publicar). Textos e páginas: V1 do e-book, não aprovada. Em amarelo: a confirmar. O formulário não envia nada.</p>
+
+  <script>
+    // shortcut: cenas geradas por script; trocar por HTML fixo quando a copy e as fotos forem aprovadas.
+    // Foto de cada cena: [arquivo, foco x no desktop, foco x no celular, variáveis extras].
+    // Hero: a sala inteira. Cena 1: a mesma foto fechada no monitor e na luminária (no celular, luminária e janela). Cena 2: fechada na mão preenchendo a ficha.
+    // Zoom sempre >= 1 e ponto de fuga y <= 96%: a marca do plano gratuito continua fora do quadro.
+    const fotos = [
+      ['cena-0', 65, 60],
+      ['cena-0', 100, 82, '--de:1.06;--para:1.3;--dur:1.8s;--ox:100%;--oy:45%;--dem:1.15;--pm:1.2;--oym:-138%'],
+      ['cena-2', 100, 90, '--de:1.4;--para:1.5;--dur:2.5s;--ox:65%;--oy:95%;--dem:1.38;--pm:1.45;--oym:96%'],
+      ['cena-3', 60, 62], ['cena-4', 70, 70], ['cena-5', 62, 60], ['cena-6', 72, 74], ['cena-7', 65, 60],
+    ];
+    // [título, gancho, 3 itens do passo, páginas, carimbo]. Quantidades e páginas contadas na V1 do e-book, não aprovada.
+    const partes = [
+      ['Primeiros cuidados ao receber', 'Compartilhar a denúncia em grupo de mensagens é uma das 6 práticas a evitar. O guia explica por quê.', ['6 cuidados na hora de receber o relato', 'Denúncia anônima e confidencial: a diferença', 'Tabela: o que evitar e por que é um problema'], 'Páginas 5 a 7', 'Recebida'],
+      ['Registro e análise inicial', 'Relato guardado em e-mail pessoal ou conversa informal aumenta o risco de perder informação.', ['Os 10 campos que devem constar no registro', '7 perguntas para a análise preliminar', '8 categorias de exemplo para classificar o relato'], 'Páginas 8 a 10', 'Registrada'],
+      ['Avaliação de gravidade e riscos', 'Alguns casos não podem esperar o fim da apuração. O guia mostra como reconhecer quais.', ['7 fatores para avaliar a gravidade do caso', 'Matriz de risco em 4 níveis, do baixo ao crítico', 'Situações que pedem medidas imediatas e como agir'], 'Páginas 11 a 13', 'Classificada'],
+      ['Definição dos responsáveis', 'E quando a denúncia envolve o gestor de quem deveria apurar? O guia trata desse cenário.', ['Áreas que podem participar e o papel de cada uma', '5 medidas para tratar conflitos de interesse', 'Níveis de acesso: quem consulta, edita e decide'], 'Páginas 14 a 16', 'Atribuída'],
+      ['Organização da apuração', 'Uma entrevista mal conduzida pode induzir respostas. O guia separa o antes, o durante e o depois.', ['Plano de apuração: 8 pontos a definir antes', 'Como preservar evidências, inclusive as digitais', '8 indicadores para acompanhar o andamento'], 'Páginas 17 a 20', 'Organizada'],
+      ['Documentação e conclusão', 'O que não é registrado pode ficar difícil de comprovar. O guia lista o que documentar em cada etapa.', ['11 registros que devem ficar documentados', 'Relatório de apuração: estrutura em 9 partes', 'Medidas, encaminhamentos e conferência de encerramento'], 'Páginas 21 a 24', 'Concluída'],
+      ['Checklist da empresa', 'Ter um canal é só o começo. Sua empresa está preparada para tratar o que chega por ele?', ['Checklist de sim ou não em 6 blocos', 'Do recebimento e registro à segurança e acompanhamento', 'Autoavaliação: não é certificação nem comprovação de conformidade'], 'Páginas 25 a 28', 'Conferida'],
+    ];
+    const detalhe = (itens, pags, carimbo) => `<ul class="itens">${itens.map(t => `<li>${t}</li>`).join('')}</ul>
+      <div class="pe"><span class="selo"><span class="carimbo">${carimbo}</span></span><span class="pags">${pags}</span></div>`;
+
+    const $ = s => document.querySelector(s);
+    const main = $('.venda'), palco = $('.palco'), trilho = $('.trilho div'), rotulo = $('.trilho p');
+    palco.innerHTML = fotos.map(([f, x, xm, extra = ''], i) => `<img src="assets/cenas/${f}.webp" alt="" decoding="async" style="--x:${x}%;--xm:${xm}%;${extra}"${i ? '' : ' class="on"'}>`).join('');
+    partes.forEach(([titulo, frase, itens, pags, carimbo], i) => {
+      main.insertAdjacentHTML('beforebegin', `<section class="cena" id="c${i + 1}">
+        <div class="texto"><span class="n" aria-hidden="true">0${i + 1}</span><h2>${titulo}</h2><p>${frase}</p>${detalhe(itens, pags, carimbo)}</div></section>`);
+      trilho.insertAdjacentHTML('beforeend', `<a href="#c${i + 1}">0${i + 1} ${carimbo}</a>`);
+    });
+
+    // Títulos e citação entram palavra por palavra.
+    document.querySelectorAll('.cena h1, .cena h2, .dobra h2, .dobra blockquote').forEach(el => [...el.childNodes].filter(n => n.nodeType === 3 && n.data.trim()).forEach(n => {
+      const f = document.createDocumentFragment();
+      n.data.trim().split(/\s+/).forEach((w, k) => { const p = document.createElement('span'); p.className = 'pal'; p.style.setProperty('--k', k); p.textContent = w; f.append(p, ' '); });
+      n.replaceWith(f);
+    }));
+    const cenas = [...document.querySelectorAll('.cena')], imgs = [...palco.children], links = [...trilho.children];
+    const proximo = $('.proximo');
+    // Um gesto, uma seção: roda do mouse, trackpad e teclado levam direto à seção vizinha (cenas e dobras). No toque, o encaixe do CSS faz o mesmo.
+    let travado = 0;
+    function ir(dir) {
+      const alvo = secoes[secoes.indexOf(atual) + dir];
+      if (!atual || !alvo) return false;
+      const r = atual.getBoundingClientRect();
+      if (dir > 0 && r.bottom > innerHeight + 4) return false;   // seção mais alta que a tela: rola livre até a borda dela
+      if (dir < 0 && r.top < -4) return false;
+      travado = Date.now() + 700;
+      alvo.scrollIntoView({ block: dir > 0 ? 'start' : 'end' }); // voltando, chega pelo fim da seção anterior
+      return true;
+    }
+    addEventListener('wheel', e => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < 4) return;
+      if (Date.now() < travado || ir(Math.sign(e.deltaY))) e.preventDefault();
+    }, { passive: false });
+    addEventListener('keydown', e => {
+      if (e.target.closest('input, select, textarea, button, a, summary')) return;
+      const dir = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (dir && ir(dir)) e.preventDefault();
+    });
+    proximo.addEventListener('click', () => ir(1) || $('.venda').scrollIntoView());
+    function ativar(i) {
+      proximo.firstChild.textContent = i ? (i < 7 ? 'Próximo passo' : 'Continuar') : 'Ver os 7 passos';
+      imgs.forEach((im, k) => im.classList.toggle('on', k === i));
+      links.forEach((l, k) => { l.classList.toggle('feito', k < i - 1); l.classList.toggle('ativo', k === i - 1); l.toggleAttribute('aria-current', k === i - 1); });
+      rotulo.textContent = i ? `Passo ${i} de 7 · ${partes[i - 1][4]}` : '7 passos · role para começar';
+    }
+    // A seção ativa é a que cruza o meio da tela. Medido na rolagem, e não com IntersectionObserver e rootMargin,
+    // porque a margem é ignorada quando a página roda dentro de uma moldura de outro domínio (o link publicado).
+    const secoes = [...cenas, ...document.querySelectorAll('.dobra')];
+    let atual = null;
+    const selos = cenas.map(c => c.querySelector('.selo'));
+    function medir() {
+      const meio = innerHeight / 2;
+      document.documentElement.style.setProperty('--prog', scrollY / (document.documentElement.scrollHeight - innerHeight));
+      // O selo bate quando está na área livre da tela (acima do trilho e da barra) e rearma quando sai de vista.
+      selos.forEach((selo, k) => {
+        if (!selo) return;
+        const r = selo.getBoundingClientRect();
+        if (r.top > 0 && r.top < innerHeight - 130) cenas[k].classList.add('bate');
+        else if (r.top > innerHeight || r.bottom < 0) cenas[k].classList.remove('bate');
+      });
+      for (const sec of secoes) {
+        const r = sec.getBoundingClientRect();
+        if (r.top < innerHeight * .8 && r.bottom > 0) sec.classList.add('vista');
+        if (r.top > meio || r.bottom <= meio || sec === atual) continue;
+        atual = sec;
+        const i = cenas.indexOf(sec);
+        document.body.classList.toggle('pos', i < 0);
+        document.body.classList.toggle('fora-hero', i !== 0);
+        document.body.classList.toggle('na-compra', !!sec.querySelector('.botao'));   // seção com botão próprio: o CTA fixo sai, para não repetir
+        if (i >= 0) ativar(i);
+        else imgs.forEach((im, k) => im.classList.toggle('on', k == sec.dataset.foto));   // dobras: a foto de fundo continua trocando
+      }
+    }
+    addEventListener('scroll', medir, { passive: true });
+    addEventListener('resize', medir);
+
+    // Formulário: valida campo a campo com as mensagens da copy. Prévia: não envia nada.
+    const ficha = $('.ficha'), estado = ficha.querySelector('[role=status]');
+    const conferir = c => { const ok = c.checkValidity(), m = $('#e-' + c.id.slice(2)); c.setAttribute('aria-invalid', !ok); m.textContent = ok ? '' : m.dataset.msg; return ok; };
+    ficha.addEventListener('focusout', e => e.target.required && e.target.hasAttribute('aria-invalid') && conferir(e.target));
+    ficha.addEventListener('submit', e => {
+      e.preventDefault();
+      const ruins = [...ficha.querySelectorAll('[required]')].filter(c => !conferir(c));
+      if (ruins.length) { estado.textContent = 'Não foi possível enviar. Confira os campos destacados e tente de novo.'; ruins[0].focus(); return; }
+      estado.textContent = 'Dados recebidos. Abrindo o pagamento na Hotmart. (Prévia: nada foi enviado.)';
+    });
+    medir();
+
+    // Quiz "é para você?". Perguntas e respostas saem da copy de "para quem é" e das perguntas frequentes; nada é enviado nem guardado.
+    const quiz = $('.quiz');
+    const etapas = [
+      ['O que você precisa agora?', ['Tratar as denúncias que a empresa recebe', 'Fazer uma denúncia', 'Implantar ou divulgar um canal', 'Orientação jurídica sobre um caso específico']],
+      ['Qual é o seu papel?', ['RH ou Departamento Pessoal', 'Compliance', 'Sócio, diretor ou jurídico', 'Outro']],
+      ['A empresa tem um procedimento formal para receber denúncias?', ['Sim', 'Não', 'Não sei']],
+    ];
+    const fora = [, // por resposta da pergunta 1: [título, texto]
+      ['Este e-book não é para você.', 'Ele é para quem recebe e trata denúncias na empresa. Esta página não recebe relatos. <a href="/orientacao-denuncia">Veja a orientação para encontrar o canal certo</a>.'],
+      ['Este e-book não é o que você procura.', 'Ele trata do que fazer depois que a denúncia chega, do recebimento à conclusão. Não ensina a implantar nem a divulgar um canal.'],
+      ['Este e-book não resolve isso.', 'Ele organiza as etapas do tratamento de uma denúncia. Não substitui orientação jurídica nem analisa o caso da sua empresa.'],
+    ];
+    const papeis = ['É para RH ou Departamento Pessoal que recebe as denúncias e conduz o caso sem área de compliance.', 'É para compliance de uma ou duas pessoas que quer a mesma sequência em todos os casos.', 'É para sócio, diretor ou jurídico que recebeu um caso e precisa definir quem cuida de quê.', 'É para quem recebe e trata denúncias na empresa.'];
+    let resp = [];
+    function quizTela(foco) {
+      const k = resp.length, sai = resp[0] > 0;
+      document.querySelectorAll('.listas li.alvo').forEach(li => li.classList.remove('alvo'));
+      if (!sai && k < etapas.length) {
+        quiz.innerHTML = `<p class="rotulo"><span>Pergunta ${k + 1} de ${etapas.length}</span></p><div class="passo3" aria-hidden="true">${etapas.map((_, j) => `<i${j <= k ? ' class="f"' : ''}></i>`).join('')}</div>
+          <h3 tabindex="-1">${etapas[k][0]}</h3>${etapas[k][1].map((t, v) => `<button class="op" type="button" data-v="${v}">${t}</button>`).join('')}${k ? '<button class="limpar" type="button" data-volta>Voltar</button>' : ''}`;
+      } else {
+        const [titulo, texto] = sai ? fora[resp[0]] : ['Sim, este e-book é para você.', papeis[resp[1]] + ' ' + (resp[2] ? 'O passo 1 trata dos primeiros cuidados ao receber uma denúncia.' : 'O checklist do passo 7, em 6 blocos, ajuda a avaliar se a empresa está preparada.')];
+        quiz.innerHTML = `<p class="rotulo"><span>Resultado</span></p><span class="selo"><span class="carimbo${sai ? ' neutro' : ''}">${sai ? 'Não é para você' : 'É para você'}</span></span>
+          <h3 tabindex="-1">${titulo}</h3><p>${texto}</p>${sai ? '' : '<a class="botao" href="#compra">Comprar o guia por R$ 7,90</a>'}<button class="limpar" type="button">Refazer</button>`;
+        // A linha correspondente acende na ficha ao lado.
+        const li = sai ? document.querySelectorAll('.nao li')[resp[0] - 1] : document.querySelectorAll('.sim li')[resp[1]];
+        if (li) li.classList.add('alvo');
+      }
+      if (foco) quiz.querySelector('h3').focus({ preventScroll: true });
+    }
+    quiz.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.v) resp.push(+b.dataset.v); else if ('volta' in b.dataset) resp.pop(); else resp = [];
+      quizTela(true);
+    });
+    quizTela();
+    // Fichas "é para / não é para": abertas no desktop, recolhidas no celular.
+    const quem = $('.quem'), largo = matchMedia('(min-width: 900px)'), abrir = () => quem.open = largo.matches;
+    abrir(); largo.addEventListener('change', abrir);
+
+    // Inclinação leve do guia e da folha com o ponteiro (até 5 graus), um quadro por vez.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let quadro = 0;
+      addEventListener('pointermove', e => {
+        if (quadro) return;
+        quadro = requestAnimationFrame(() => {
+          quadro = 0;
+          const r = document.documentElement.style;
+          r.setProperty('--ry', `${(e.clientX / innerWidth - .5) * 10}deg`);
+          r.setProperty('--rx', `${(.5 - e.clientY / innerHeight) * 10}deg`);
+          r.setProperty('--mx', e.clientX + 'px'); r.setProperty('--my', e.clientY + 'px');
+        });
+      }, { passive: true });
+    }
+  </script>
+</body>
+</html>
