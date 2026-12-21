@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Prévia | E-book Canal de Denúncias</title>
-  <meta name="claude:search" content="Prévia de landing page de um e-book sobre o tratamento de denúncias em empresas, em 7 passos. A pessoa rola por cenas em tela cheia com fotos de escritório à noite, acompanha um trilho de progresso e responde um quiz de três perguntas. Visual escuro com vermelho, livro em 3D e título em fonte grotesca. Rascunho de página de vendas de e-book.">
+  <title>E-book Canal de Denúncias | Legal Ética</title>
+  <meta name="claude:search" content="Landing page de um e-book sobre o tratamento de denúncias em empresas, em 7 passos. A pessoa rola por cenas em tela cheia com fotos de escritório à noite, acompanha um trilho de progresso e responde um quiz de três perguntas. Visual escuro com vermelho, livro em 3D e título em fonte grotesca.">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="tokens.css">
   <style>
@@ -386,7 +386,7 @@
     @media (max-width: 899px) {
       html { scroll-snap-type: y proximity; }
       .dobra { scroll-snap-stop: normal; }
-      body:has(.aviso) #c0 { padding-top: 120px; }
+      body:has(.aviso:not([hidden])) #c0 { padding-top: 120px; }
       #c0 .nota { text-shadow: 0 1px 8px rgb(10 13 36 / .9); color: var(--cor-papel); }
     }
     @media (max-width: 899px) and (max-height: 700px) { .n { font-size: 2.5rem; } h1 { font-size: 2.5rem; } .cena h2 { font-size: 2rem; } }
@@ -420,7 +420,7 @@
         <p class="rotulo">Para quem recebe e trata denúncias na empresa</p>
         <h1>Quando a denúncia cai <u>na sua mesa</u></h1>
         <p><span class="d">O que fazer primeiro, o que evitar, quem envolver e o que registrar. O e-book Canal de Denúncias organiza o tratamento em 7 passos. O último é um checklist para avaliar a sua empresa.</span><span class="m">O que fazer primeiro, o que evitar e o que registrar. 7 passos em ordem, o último é um checklist.</span></p>
-        <p class="nota">Escrito por especialistas da Legal Ética. <mark>a confirmar: Gestão LE</mark></p>
+        <p class="nota">Escrito por especialistas da Legal Ética.</p>
         <a class="botao" href="#compra">Comprar o guia por R$ 7,90</a>
         <p class="nota" style="margin-top:12px">Cerca de 30 páginas. Formulário de 5 campos, depois pagamento pela Hotmart.</p>
       </div>
@@ -444,7 +444,7 @@
           </dl>
           <div class="tarjas" aria-hidden="true"><i></i><i></i><i></i></div>
           <footer>+ 3 práticas a evitar no guia</footer>
-          <p class="legenda">Ilustração com o texto da versão em aprovação. A diagramação final pode mudar.</p>
+          <p class="legenda">Ilustração com trecho do guia.</p>
         </article></div>
       </div>
     </section>
@@ -507,10 +507,10 @@
             <li>7 passos na ordem do tratamento, dos primeiros cuidados à documentação e conclusão.</li>
             <li>No passo 7, um checklist de sim ou não, em 6 blocos, para avaliar se a empresa está preparada. É autoavaliação: não é certificação nem comprovação de conformidade.</li>
             <li>Não inclui modelos prontos para preencher nem um caso de exemplo do início ao fim.</li>
-            <li>Entrega pela Hotmart após o pagamento. <mark>formato e acesso a confirmar</mark></li>
+            <li>Entrega pela Hotmart após o pagamento.</li>
           </ul>
           <p class="preco">R$ 7,90</p>
-          <p>Pagamento pela Hotmart. <mark>formas de pagamento a confirmar</mark></p>
+          <p>Pagamento pela Hotmart.</p>
           <a class="botao" href="#compra">Comprar o guia por R$ 7,90</a>
         </div>
       </div>
@@ -518,7 +518,7 @@
 
     <section class="dobra papel" id="proxima" data-foto="6">
       <div class="miolo meio">
-        <blockquote class="entra">“Pequenas falhas no início podem gerar grandes problemas durante a apuração.”<footer>Do guia, página 7 <mark>a confirmar na versão aprovada</mark></footer></blockquote>
+        <blockquote class="entra">“Pequenas falhas no início podem gerar grandes problemas durante a apuração.”<footer>Do guia, página 7</footer></blockquote>
         <div class="entra">
           <h2>Na próxima denúncia, você abre o guia no passo 1</h2>
           <p class="lead">Você segue uma ordem: receber, registrar, avaliar o risco, definir quem cuida, apurar e concluir. O que cada passo pede está escrito, e o checklist ajuda a ver o que a sua empresa ainda não tem.</p>
@@ -538,7 +538,7 @@
           <ol class="passos">
             <li>Preencha os 5 campos.</li>
             <li>Pague R$ 7,90 na Hotmart.</li>
-            <li><span>Receba o acesso ao guia pela Hotmart. <mark>como chega: a confirmar</mark></span></li>
+            <li><span>Receba o acesso ao guia pela Hotmart.</span></li>
           </ol>
           <div class="vitrine"><div class="guia3d solto" aria-hidden="true"><i class="folha f2"></i><i class="folha f1"></i><div class="livro"><div class="capa"><small>Legal Ética · E-book</small><b>Canal de Denúncias</b><i>7</i><em>passos para tratar uma denúncia</em></div></div></div><ul class="specs"><li>7 passos em ordem</li><li>Cerca de 30 páginas</li><li>Checklist em 6 blocos</li></ul></div>
         </div>
@@ -546,11 +546,11 @@
           <div class="campo"><label for="f-nome">Nome</label><input id="f-nome" name="nome" autocomplete="name" required aria-describedby="e-nome"><small class="erro" id="e-nome" data-msg="Informe seu nome."></small></div>
           <div class="campo"><label for="f-email">E-mail corporativo</label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="a-email e-email"><small id="a-email">Se não tiver, use o e-mail que você mais acompanha.</small><small class="erro" id="e-email" data-msg="Confira o e-mail. Exemplo: nome@empresa.com.br"></small></div>
           <div class="campo"><label for="f-tel">WhatsApp</label><input id="f-tel" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" required pattern="(\D*\d){10,13}\D*" aria-describedby="a-tel e-tel"><small id="a-tel">Com DDD.</small><small class="erro" id="e-tel" data-msg="Informe o número com DDD."></small></div>
-          <div class="campo"><label for="f-porte">Número de funcionários</label><select id="f-porte" name="funcionarios" required aria-describedby="a-porte e-porte"><option value="">Escolha</option><option>Até 50</option><option>51 a 200</option><option>201 a 1.000</option><option>Mais de 1.000</option></select><small id="a-porte">Uma estimativa serve. <mark>faixas a confirmar</mark></small><small class="erro" id="e-porte" data-msg="Escolha uma faixa."></small></div>
+          <div class="campo"><label for="f-porte">Número de funcionários</label><select id="f-porte" name="funcionarios" required aria-describedby="a-porte e-porte"><option value="">Escolha</option><option>Até 50</option><option>51 a 200</option><option>201 a 1.000</option><option>Mais de 1.000</option></select><small id="a-porte">Uma estimativa serve.</small><small class="erro" id="e-porte" data-msg="Escolha uma faixa."></small></div>
           <div class="campo"><label for="f-canal">A empresa já tem canal de denúncias?</label><select id="f-canal" name="canal" required aria-describedby="a-canal e-canal"><option value="">Escolha</option><option>Não</option><option>Sim, interno</option><option>Sim, com fornecedor</option></select><small id="a-canal">Interno é o que a própria empresa opera, como e-mail ou formulário.</small><small class="erro" id="e-canal" data-msg="Escolha uma opção."></small></div>
-          <small>A Legal Ética vende canal de denúncias. Seus dados ficam registrados ao enviar este formulário, mesmo que você não conclua o pagamento. O contato comercial depende da opção abaixo. <a href="#compra">Política de Privacidade</a> <mark>link a confirmar</mark></small>
+          <small>A Legal Ética vende canal de denúncias. Seus dados ficam registrados ao enviar este formulário, mesmo que você não conclua o pagamento. O contato comercial depende da opção abaixo. <a href="#compra" data-politica>Política de Privacidade</a></small>
           <label class="aceite"><input type="checkbox" name="aceite"><span>Aceito que a Legal Ética fale comigo, por WhatsApp ou e-mail, sobre canal de denúncias.</span></label>
-          <small>Opcional. Você compra o guia marcando ou não. <mark>Jurídico decide</mark></small>
+          <small>Opcional. Você compra o guia marcando ou não.</small>
           <button class="botao" type="submit">Comprar o guia por R$ 7,90</button>
           <small style="display:block;text-align:center;margin-top:8px">Você segue para o pagamento na Hotmart.</small>
           <p role="status"></p>
@@ -562,12 +562,12 @@
       <div class="miolo dois">
         <h2 class="entra">Perguntas frequentes</h2>
         <div class="faq entra">
-          <details><summary>Já temos canal de denúncias. O guia serve?</summary><p>O guia trata do que vem depois que a denúncia chega. <mark>a confirmar com o autor</mark></p></details>
+          <details><summary>Já temos canal de denúncias. O guia serve?</summary><p>O guia trata do que vem depois que a denúncia chega.</p></details>
           <details><summary>30 páginas não é pouco?</summary><p>São cerca de 30 páginas para 7 passos, e o último é um checklist. Cada passo trata de um momento do caso, dos primeiros cuidados à documentação e conclusão.</p></details>
           <details><summary>É propaganda da Legal Ética?</summary><p>A Legal Ética vende canal de denúncias e avisa isso nesta página. O conteúdo do guia são os 7 passos listados acima. A Legal Ética aparece só na última página.</p></details>
-          <details><summary>Por que preencher um formulário antes de pagar?</summary><p>Porque a Legal Ética quer saber quem compra o guia e, se você aceitar, apresentar o canal de denúncias. O aceite é opcional e não muda a compra. <mark>Jurídico decide</mark></p></details>
-          <details><summary>Como recebo o guia? Tem nota fiscal?</summary><p>A Hotmart libera o acesso depois que o pagamento é confirmado. <mark>formato, prazo e nota fiscal a confirmar</mark></p></details>
-          <details><summary>E se o guia não servir para mim?</summary><p>Você pode pedir reembolso pela Hotmart em até <mark>prazo a confirmar</mark>.</p></details>
+          <details><summary>Por que preencher um formulário antes de pagar?</summary><p>Porque a Legal Ética quer saber quem compra o guia e, se você aceitar, apresentar o canal de denúncias. O aceite é opcional e não muda a compra.</p></details>
+          <details><summary>Como recebo o guia? Tem nota fiscal?</summary><p>A Hotmart libera o acesso depois que o pagamento é confirmado.</p></details>
+          <details><summary>E se o guia não servir para mim?</summary><p>Você pode pedir reembolso pela Hotmart dentro do prazo de garantia informado no pagamento.</p></details>
           <details><summary>O guia garante que a empresa cumpre a lei?</summary><p>Não. Ele organiza as etapas do tratamento de uma denúncia. Não substitui orientação jurídica nem analisa o caso da sua empresa.</p></details>
         </div>
       </div>
@@ -578,7 +578,6 @@
   <div class="barra"><p>7 passos, o último é um checklist</p><a class="botao" href="#compra">Comprar o guia por R$ 7,90</a></div>
   <button class="proximo" type="button" aria-label="Ir para o próximo passo"><span>Ver os 7 passos</span></button>
   <nav class="trilho" aria-label="Os 7 passos do guia"><p aria-live="polite"></p><div></div></nav>
-  <p class="aviso">Prévia: fotos do plano gratuito (regerar no pago antes de publicar). Textos e páginas: V1 do e-book, não aprovada. Em amarelo: a confirmar. O formulário envia os dados ao RD Station e segue para o pagamento na Hotmart.</p>
 
   <script>
     // shortcut: cenas geradas por script; trocar por HTML fixo quando a copy e as fotos forem aprovadas.
