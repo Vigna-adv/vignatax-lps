@@ -552,7 +552,7 @@
   <div class="barra"><p>7 passos, o último é um checklist</p><a class="botao" href="#compra">Comprar o guia por R$ 7,90</a></div>
   <button class="proximo" type="button" aria-label="Ir para o próximo passo"><span>Ver os 7 passos</span></button>
   <nav class="trilho" aria-label="Os 7 passos do guia"><p aria-live="polite"></p><div></div></nav>
-  <p class="aviso">Prévia: fotos do plano gratuito (regerar no pago antes de publicar). Textos e páginas: V1 do e-book, não aprovada. Em amarelo: a confirmar. O formulário não envia nada.</p>
+  <p class="aviso">Prévia: fotos do plano gratuito (regerar no pago antes de publicar). Textos e páginas: V1 do e-book, não aprovada. Em amarelo: a confirmar. O formulário envia os dados ao RD Station; o pagamento na Hotmart ainda não está ligado.</p>
 
   <script>
     // shortcut: cenas geradas por script; trocar por HTML fixo quando a copy e as fotos forem aprovadas.
@@ -654,15 +654,42 @@
     addEventListener('scroll', medir, { passive: true });
     addEventListener('resize', medir);
 
-    // Formulário: valida campo a campo com as mensagens da copy. Prévia: não envia nada.
-    const ficha = $('.ficha'), estado = ficha.querySelector('[role=status]');
+    // Formulário: valida campo a campo e envia ao RD Station Marketing (conversão via chave de API).
+    // HOTMART: cole o link do checkout para que, depois do envio, a pessoa siga para o pagamento.
+    const ENVIO = {
+      rdApiKey: 'tvkBWFGQXRCrFDxjzLGcJZUSMznysUPRReLs',
+      conversao: 'LE - E-book Canal de Denúncias - Compra',
+      hotmart: ''
+    };
+    const ficha = $('.ficha'), estado = ficha.querySelector('[role=status]'), enviar = ficha.querySelector('button[type=submit]');
+    const qs = new URLSearchParams(location.search);
+    let enviado = false;
     const conferir = c => { const ok = c.checkValidity(), m = $('#e-' + c.id.slice(2)); c.setAttribute('aria-invalid', !ok); m.textContent = ok ? '' : m.dataset.msg; return ok; };
     ficha.addEventListener('focusout', e => e.target.required && e.target.hasAttribute('aria-invalid') && conferir(e.target));
-    ficha.addEventListener('submit', e => {
+    const seguir = () => { if (ENVIO.hotmart) location.href = ENVIO.hotmart; };
+    ficha.addEventListener('submit', async e => {
       e.preventDefault();
       const ruins = [...ficha.querySelectorAll('[required]')].filter(c => !conferir(c));
       if (ruins.length) { estado.textContent = 'Não foi possível enviar. Confira os campos destacados e tente de novo.'; ruins[0].focus(); return; }
-      estado.textContent = 'Dados recebidos. Abrindo o pagamento na Hotmart. (Prévia: nada foi enviado.)';
+      if (enviado) { estado.textContent = ENVIO.hotmart ? 'Dados recebidos. Abrindo o pagamento na Hotmart.' : 'Dados recebidos.'; seguir(); return; }
+      const f = Object.fromEntries([...new FormData(ficha)].map(([k, v]) => [k, String(v).trim()]));
+      const payload = { conversion_identifier: ENVIO.conversao, email: f.email, name: f.nome, mobile_phone: f.whatsapp,
+        cf_numero_de_funcionarios: f.funcionarios, cf_empresa_tem_canal_de_denuncias: f.canal };
+      [['utm_source', 'traffic_source'], ['utm_medium', 'traffic_medium'], ['utm_campaign', 'traffic_campaign']].forEach(([u, k]) => { const v = qs.get(u); if (v) payload[k] = v.slice(0, 200); });
+      if (f.aceite) payload.legal_bases = [{ category: 'communications', type: 'consent', status: 'granted' }];
+      enviar.disabled = true; estado.textContent = 'Enviando…';
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 15000);
+      try {
+        const r = await fetch('https://api.rd.services/platform/conversions?api_key=' + encodeURIComponent(ENVIO.rdApiKey), {
+          method: 'POST', headers: { 'Content-Type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ event_type: 'CONVERSION', event_family: 'CDP', payload }), signal: ctrl.signal });
+        if (!r.ok) throw new Error('status ' + r.status);
+        enviado = true;
+        estado.textContent = ENVIO.hotmart ? 'Dados recebidos. Abrindo o pagamento na Hotmart.' : 'Dados recebidos. O link de pagamento ainda não está disponível nesta página.';
+        seguir();
+      } catch (err) {
+        estado.textContent = 'Não foi possível enviar agora. Seus dados continuam no formulário: tente de novo em instantes.';
+      } finally { clearTimeout(timer); enviar.disabled = false; }
     });
     medir();
 
